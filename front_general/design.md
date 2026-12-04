@@ -1,32 +1,267 @@
-# Diseño Frontend General
+# Diseño del frontend general
 
-**Notas:**
-- ver los estilos CSS descritos en `front_data/design.md`.
-- solo Sesion->index y Sesion->recupera son vistos cuando no hay login.
+## 1. Alcance
 
-## Eventos
+Este documento describe las vistas disponibles para usuarios autenticados activos. Las reglas visuales generales se toman de `front_data/design.md`.
 
-- **index:** lista de eventos hallados y sus filtros: escrito que coincide parcialmente con el nombre, rango de costo hasta... si 0 entonces muestra solo los gratis. Los ordena por cuando (fecha del evento). Las fichas se deben poder clikear para ir a "ver", ya sea "ver" una ficha en modo escritorio o una ventana emergente en móvil.
-- **ver:** ficha de evento con todos sus datos: nombre, cuándo, dónde, usuario responsable, libro (si lo hay, etiqueta, clikeable para ver ficha de libro en módulo de libros) descripción, link si lo hay (clikeable para abrir en otra pestaña), costo, imágen promocional, aforo. en caso de ser is_solofile true, se mostrará solamente la imágen ya que se entiende ella tiene toda la info, y de existir un link este se abrirá en otra pestaña al pulsar la imágen, si además hay libro válido, colocar el enlace al libro abajo de la imágen. Debajo de lo anterior, independientemente de is_solofile, se ve el listado de interacciónes de usuarios listadas por actualiza de usuarios_eventos, con: avatar del usuario, alias del usuario, comentario si lo hay, elección de asistencia si la hay. Además si hubo interacción usuarios_eventos propia, la muestra de primera con el botón de editar que la pone en modo edición, y si no la hay muestra el espacio para crearla colocando asistencia, comentario y enviar.
+Excepciones:
 
-## Libros
+- `front_general/sesion/index.php` y `front_general/sesion/recupera.php` son las únicas vistas generales accesibles sin iniciar sesión.
+- Las vistas administrativas viven en `front_admin/*` y requieren sesión administrativa.
+- Una vista detallada no debe recargar ni reiniciar su listado anterior.
 
-- **index:** lista de libros hallados y sus filtros: escrito que coincide parcialmente con el nombre, escrito que coincide parcialmente con el autor, idioma, pais, etiquetas (posibilidad de seleccionar varias). Además elegir ordenamiento por: fecha de registro, calificación, descargas, vistas, fecha de publicado. Las fichas se deben poder clikear para ir a "ver", ya sea "ver" una ficha en modo escritorio o una ventana emergente en móvil.
-- **ver:** ficha de libro con todos sus datos: nombre, autor, idioma, país, publicado (fecha), descripción, vistas, downloads, calificación, etiquetas que posee, listado de interacciónes de usuario listadas por actualiza de usuarios_libros, con: avatar del usuario, alias del usuario, comentario si lo hay, calificación si la hay. Además si hubo una interacción usuarios_libros propia, la muestra de primera con el botón de editar que la pone en modo edición, y si no la hay muestra el espacio para crearla colocando calificación, comentario y enviar.
+Cada listado conserva filtros, ordenamiento, resultados ya cargados y cursor de carga bajo demanda.
 
-## Sesion
+## 2. Sesión
 
-- **edit:** es el editor de perfil de usuario, que permite cambiar sus propios datos: alias, pais_id, filename (imágen del avatar), descripcion, link, telefono.
-- **index:** es el login, tiene una imágen superior tipo "body.png" un ingreso de email y contraseña con el botón de ingresar, y otro botón menor de "recuperar contraseña" para ir a "recupera".
-- **opciones:** contiene el panel de cambio de contraseña, el panel de cerrar sesión, el panel de modo is_visible (para ser visto por otros usuarios o no) y el botón de ir a editar perfil.
-- **recupera:** similar al login, tiene la imágen superior "body.png", un ingreso de email con el botón de enviar, y otro botón menor de "ya tienes cuenta" para ir a "index".
+Ruta base: `front_general/sesion/`.
 
-## Solicitudes
+### index.php - Iniciar sesión
 
-- **create:** formulario para crear solicitud, permitiendo subir PDF opcionalmente.
-- **index:** muestra una lista de solicitudes del propio usuario, que estén vijentes, ordenadas por fecha de creación, además tiene un botón de crear nueva solicitud.
+Contiene:
 
-## Usuarios
+- Imagen `front_data/body.png` en la parte superior.
+- Campo de correo electrónico.
+- Campo de contraseña.
+- Botón para iniciar sesión.
+- Botón menor para ir a `recupera.php`.
 
-- **index:** lista de usuarios hallados y sus filtros: escrito que coincide parcialmente con alias, género, país como Colombia vs no colombia, zodiaco, con link, con is_visible, activos desde timestamp ingresado. Las fichas se deben poder clikear para ir a "ver", ya sea "ver" una ficha en modo escritorio o una ventana emergente en móvil.
-- **ver:** ficha de usuario con todos sus datos básicos: alias, edad (solo años), genero, país, avatar (imágen recortada para verse en círculo), zodiaco, descripción, link (que de existir se puede clikear para navegarlo en otra pestaña), actividad. pero si el usuario puso is_visible en false, solo se puede ver su alias y avatar.
+Solo permite iniciar sesión con estados que tengan acceso.
+
+### recupera.php - Recuperar contraseña
+
+Contiene:
+
+- Imagen `front_data/body.png`.
+- Campo de correo electrónico.
+- Botón para solicitar recuperación.
+- Botón menor para volver a `index.php`.
+
+Al solicitarla, el backend envía una clave temporal por correo. La respuesta no debe revelar si el correo existe.
+
+### opciones.php - Opciones de cuenta
+
+Contiene cuatro acciones principales:
+
+1. Cambiar contraseña.
+2. Cerrar sesión.
+3. Activar o desactivar `is_visible`.
+4. Ir a `edit.php`.
+
+El cambio de contraseña solicita clave actual y clave nueva escrita dos veces.
+
+### edit.php - Editar perfil propio
+
+Permite editar únicamente:
+
+- Alias.
+- `pais_id`.
+- Avatar `filename`.
+- Descripción.
+- Link.
+- Teléfono.
+- `is_visible`.
+
+El avatar se procesa con `scripts/procesa_fotos.js` antes de enviarse. El usuario no puede cambiar desde esta vista su nombre, nacimiento, género, zodiaco, estado ni rol.
+
+## 3. Libros
+
+Ruta base: `front_general/libros/`.
+
+### index.php - Buscar libros
+
+Lista libros activos y permite filtrar por:
+
+- Nombre parcial.
+- Nombre parcial del autor.
+- Idioma.
+- País.
+- Una o varias etiquetas.
+
+Permite ordenar por:
+
+- Fecha de registro.
+- Calificación.
+- Descargas.
+- Vistas.
+- Fecha de publicación.
+
+Las fichas permiten abrir `ver.php` o su equivalente como panel según el dispositivo.
+
+La lista usa carga bajo demanda. Al abrir y cerrar el detalle se conservan filtros, orden, registros cargados y cursor.
+
+### ver.php - Detalle de libro
+
+Muestra:
+
+- Nombre.
+- Autor.
+- Idioma.
+- País.
+- Fecha de publicación.
+- Descripción.
+- Vistas.
+- Descargas.
+- Calificación promedio.
+- Etiquetas asociadas.
+- PDF disponible para lectura o descarga.
+
+El PDF solo está disponible para estados que tengan permiso.
+
+Muestra las interacciones públicas ordenadas por `actualiza` descendente:
+
+- Avatar.
+- Alias.
+- Comentario opcional.
+- Calificación opcional.
+
+Si existe interacción propia:
+
+- Se muestra primero.
+- Tiene un botón Editar.
+- Permite calificar de 1 a 5 o usar 0 para quitar la calificación.
+- Permite editar el comentario.
+- Permite eliminar el comentario dejando su contenido vacío.
+
+Si no existe interacción propia, muestra un formulario para crearla con calificación y comentario.
+
+Solo puede existir una interacción por usuario y libro.
+
+## 4. Usuarios
+
+Ruta base: `front_general/usuarios/`.
+
+### index.php - Buscar usuarios
+
+Filtros disponibles:
+
+- Alias parcial.
+- Género.
+- Colombia o país distinto de Colombia.
+- Zodiaco.
+- Con o sin link.
+- Con o sin visibilidad.
+- Activos desde una fecha y hora.
+
+Solo debe listar usuarios activos. Las fichas usan alias y no nombre legal.
+
+Cada ficha permite abrir `ver.php`.
+
+### ver.php - Detalle de usuario
+
+Información pública normal:
+
+- Alias.
+- Edad en años.
+- Género.
+- País.
+- Avatar recortado circularmente.
+- Zodiaco.
+- Descripción.
+- Link válido como enlace externo.
+- Última actividad.
+
+Si el usuario tiene `is_visible=false`, solo se muestran:
+
+- Alias.
+- Avatar.
+
+El nombre legal y el teléfono nunca son visibles en esta vista.
+
+## 5. Eventos
+
+Ruta base: `front_general/eventos/`.
+
+### index.php - Buscar eventos
+
+Filtros:
+
+- Nombre parcial.
+- Costo máximo.
+- Seleccionar costo cero para mostrar solo eventos gratuitos.
+
+Orden principal:
+
+- Fecha y hora `cuando` ascendente.
+
+Solo deben mostrarse eventos activos de hoy hacia el futuro. Las fichas permiten abrir `ver.php`.
+
+La lista conserva los resultados al abrir y cerrar el detalle.
+
+### ver.php - Detalle de evento
+
+Muestra los datos completos:
+
+- Nombre.
+- Fecha y hora.
+- Lugar.
+- Responsable.
+- Etiqueta.
+- Libro relacionado, si existe.
+- Descripción.
+- Link externo, si existe.
+- Costo.
+- Imagen promocional.
+- Aforo.
+
+Si `is_solofile=true`:
+
+- Se muestra principalmente la imagen.
+- La imagen abre el link, si existe.
+- El libro asociado se muestra como enlace debajo de la imagen.
+- Los demás datos textuales no deben mostrar una ficha duplicada.
+
+Debajo se muestra la lista de interacciones ordenada por `actualiza` descendente:
+
+- Avatar.
+- Alias.
+- Comentario opcional.
+- Asistencia opcional.
+
+Si existe una interacción propia:
+
+- Se muestra primero.
+- Permite editar asistencia y comentario.
+- Permite enviar un comentario vacío para eliminarlo.
+
+Si no existe interacción propia, muestra el formulario para crearla.
+
+Solo puede existir una interacción por usuario y evento.
+
+## 6. Solicitudes
+
+Ruta base: `front_general/solicitudes/`.
+
+### create.php - Crear solicitud
+
+Permite:
+
+- Subir opcionalmente un PDF.
+- Escribir opcionalmente un comentario.
+
+Debe exigirse al menos un PDF o un comentario. La solicitud queda asociada al usuario autenticado y no puede ser editada después de enviarla.
+
+### index.php - Mis solicitudes
+
+Lista únicamente las solicitudes vigentes del usuario autenticado:
+
+- `atendedor_id` igual a nulo.
+- Ordenadas por fecha de creación.
+
+Incluye un botón para ir a `create.php`.
+
+## 7. Comportamiento responsive
+
+En móvil:
+
+- Los listados ocupan el cuerpo.
+- Los filtros se muestran en un panel superpuesto.
+- Los detalles se muestran como panel superpuesto.
+- La navegación se muestra u oculta desde el header.
+
+En escritorio:
+
+- Los filtros pueden aparecer en una barra superior.
+- El listado puede ocupar el panel izquierdo.
+- El detalle puede ocupar el panel derecho.
+- Los formularios de creación o edición pueden aparecer dentro de la misma ficha.

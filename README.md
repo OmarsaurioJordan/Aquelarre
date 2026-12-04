@@ -1,156 +1,527 @@
-# Aquelarre (Biblioteca y Eventos)
+# Aquelarre
 
-Es una aplicación web donde los usuarios pueden subir libros PDF que los administradores organizarán bajo etiquetas, también pueden ver eventos organizados por los administradores, los usuarios pueden interactuar con los libros y eventos. No hay registro externo para nuevos usuarios ya que es una comunidad cerrada, solo los administradores pueden crear usuarios nuevos y dar o revocar permisos de acceso.
+Aquelarre es una aplicación web cerrada de biblioteca mística en PDF e informador de eventos.
 
-La aplicación está diseñada principalmente para su uso en móvil, pero tiene responsividad para escritorio también.
+Los administradores crean las cuentas y mantienen la información del sitio. Los miembros activos pueden consultar libros y eventos, interactuar con ellos y enviar solicitudes. Los usuarios no pueden registrarse por sí mismos.
 
-## Archivos de Documentación
+## 1. Objetivo del producto
 
-- `AGENTS.md`, tiene instrucciónes generales para la IA.
-- `backend/backend.md`, tiene instrucciónes sobre las funcionalidades que deben tener los controladores.
-- `backend/database.md`, describe la base de datos, puesla misma es creada a partir de este script.
-- `front_admin/design.md` y `front_general/design.md`, presentan la descripción de todas las vistas del frontend.
-- `front_data/design.md`, se establecen generalidades del estilo gráfico de la aplicación, CSS.
+Aquelarre permite:
 
-## Estructura de Carpetas
+- Mantener una biblioteca de libros PDF organizada por autores, idiomas, países y etiquetas.
+- Informar eventos con datos, imágenes, costo, ubicación, responsable y asistencia.
+- Permitir comentarios y calificaciones sobre libros.
+- Permitir comentarios y respuestas de asistencia sobre eventos.
+- Administrar usuarios, solicitudes, catálogos, auditorías y estadísticas.
+- Crear cuentas únicamente desde el área administrativa.
 
-- `backend/*`, contiene la base de datos `backend/database.php`, los archivos maestros `backend/config.php` y `backend/email.php` que tienen funcionalidades de consultas SQL y envío de correos respectivamente, y los controladores para las tablas de la base de datos `backend/ctrl_*.php`.
-- `data/*`, es donde se guardarán los archivos subidos al servidor, por ejemplo, libros PDF e imágenes de ventos PNG.
-- `front_admin/*`, las vistas exclusivas para usuarios administradores.
-- `front_data/*`, contiene los recursos audiovisuales para mostrar en el frontend, por ejemplo, iconos o logos, así mismo contiene el CSS `front_data/estilos.css`, que es el archivo maestro de estilos de la aplicación, que trabaja junto a `front_data/paleta.css` que es donde están definidos los colores constantes y tipografías que usara el anterior CSS.
-- `front_general/*`, las vistas a las que tienen acceso todos los usuarios activos del sistema.
-- `IA_md/*`, lugar donde la IA crea archivos `*.md` de análisis, pero no son parte de la documentación oficial.
-- `scripts/*`, allí van los JS que agregan funcionalidades complejas al frontend.
-- `testing/*`, espacio para llevar a cabo las pruebas, será usaro por la IA para automatizarlas.
+La aplicación está diseñada principalmente para dispositivos móviles y debe conservar una experiencia completa y responsiva en escritorio.
 
-## Requerimientos Funcionales Generales
+## 2. Arquitectura general
 
-Perfil
+El proyecto utiliza HTML5, CSS3, JavaScript, PHP y MySQL/MariaDB.
 
-1. Los usuarios pueden editar su propio perfil en cualquier momento, incluyendo los campos: alias, pais_id, filename (subir foto de avatar), descripcion, link, telefono, is_visible.
-2. los usuarios pueden hacer login, siempre y cuando tengan un estado que permita el acceso.
-3. Los usuarios logeados pueden hacer logout.
-4. Los usuarios logeados pueden hacer cambio de contraseña, escriben la contraseña o clave actual y dos veces la contraseña nueva, esto además elimina la clave.
-5. Los usuarios no logeados, pueden solicitar recuperación de contraseña, lo que envía a sus correos una clave aleatoria que sirve para acceder igual que si fuera una contraseña.
+No utiliza frameworks ni dependencias externas salvo autorización expresa.
 
-Libros
+La separación principal es:
 
-6. Los usuarios deben poder buscar libros, utilizando filtros y ordenamiento, la lista de resultados se carga bajo demanda.
-7. Los usuarios deben poder ver toda la información de un libro seleccionado, pudiendo ver además los comentarios y calificaciónes dados por otros.
-8. Los usuarios deben poder descarar un libro en PDF a su computadora o celular.
-9. Los usuarios deben poder leer un libro desde la aplicación, visualizándo el PDF.
-10. Los usuarios podrán calificar un libro y editar su calificación, colocando 1 a 5 estrellas o anulando la calificación con valor 0.
-11. Los usuarios podrán comentar algo sobre un libro y editar ese único comentario, o eliminándolo colocando su contenido como vacío.
+- `backend/*`: conexión, consultas, autenticación, controladores, servicios y archivos maestros.
+- `front_general/*`: vistas disponibles para usuarios autenticados según su estado.
+- `front_admin/*`: vistas exclusivas para Administrador y Master.
+- `front_data/*`: recursos visuales, paleta y estilos compartidos.
+- `scripts/*`: procesamiento complejo del navegador.
+- `data/*`: archivos persistidos por la aplicación.
+- `testing/*`: pruebas autorizadas.
+- `IA_md/*`: análisis temporal que no forma parte de la especificación oficial.
 
-Usuarios
+Los archivos principales son:
 
-12. Los usuarios pueden buscar usuarios, utilizando los filtros y ordenamiento, la lista de resultados se carga bajo demanda, y solo los usuarios activos en el sistema serán hallados, los que tengan is_visible false tendrán información limitada.
-13. Los usuarios podrán ver la información de un usuario hallado y seleccionado, recordar que siempre se muestra el alias y nunca el nombre en las búsquedas, si tiene link a sitio web, este debe permitor acceso.
+- `AGENTS.md`: reglas generales de trabajo para la IA.
+- `backend/backend.md`: contratos y operaciones del backend.
+- `backend/database.md`: modelo de datos y valores quemados.
+- `backend/database.php`: creación inicial de tablas.
+- `backend/config.php`: conexión PDO y funciones maestras de consulta.
+- `backend/email.php`: envío de correo y recuperación.
+- `front_general/design.md`: comportamiento de las vistas generales.
+- `front_admin/design.md`: comportamiento de las vistas administrativas.
+- `front_data/design.md`: diseño visual compartido.
 
-Eventos
+`IA_md/*` no tiene autoridad como documentación oficial.
 
-14. Los usuarios pueden buscar eventos, utilizando filtros y ordenamiento, la lista de resultados se carga bajodemanda, y solo pueden ver eventos que sean del mismo día hacia el futuro.
-15. Los usuarios pueden ver los detalles de un evento hallado y seleccionado, viendo además la lista de comentarios y estadísticas de asistencia de otros usuarios.
-16. Los usuarios podrán comentar el evento y editar su comentario o eliminarlo si lo escriben vacío, solo puede haber un comentarios por usuario.
-17. Los usuarios podrán seleccionar su asistencia al evento y cambiarla en cualquier momento, lo que modifica las estadísticas del evento para todos.
+## 3. Usuarios y estados
 
-Solicitudes
+Cada usuario tiene un estado que determina su acceso.
 
-18. Los usuarios pueden ver sus solicitudes vigentes a los administradores.
-19. Los usuarios pueden hacer una solicitud, opcionalmente subiendo un libro PDF o solo comentando algo en la misma, esta no se puede editar.
+| Estado | Acceso |
+|---|---|
+| Miembro | Acceso general e interacciones normales |
+| Restringido | Acceso limitado sin PDF, información detallada de usuarios ni solicitudes |
+| Bloqueado | Sin acceso |
+| Eliminado | Cuenta dada de baja y sin acceso |
+| Administrador | Puede modificar registros administrativos, pero no asignar roles administrativos |
+| Master | Puede modificar registros administrativos y asignar o quitar roles administrativos |
 
-## Requerimientos Funcionales Administrativos
+Solo Master puede dar o quitar roles Administrador o Master.
 
-Usuarios
+El frontend puede ocultar funciones, pero la autorización real debe verificarse siempre en el backend.
 
-1. Los administradores al buscar usuarios y ver sus detalles, si podrán ver toda la información de los usuarios con is_visible false, o a los que no están activos en el sistema.
-2. Los administradores pueden crear un nuevo usuario especificando los campos: nombre, nacimiento, genero_id, pais_id, zodiaco, email (el estado_id se inicia por defecto).
-3. Los administradores pueden editar usuarios, cambiando los mismos campos de la creación, más el estado_id, con esto último se dan permisos o se elimina al usuario. Solo el administrador Master puede dar o quitar permisos administrativos.
+## 4. Sesión y perfil
 
-Solicitudes
+### Inicio de sesión
 
-4. Los administradores pueden buscar las solicitudes hechas a ellos, filtrándolas y cargándolas bajo demanda, solo verán las solicitudes vigentes.
-5. Los administradores podrán convertir una solicitud con libro PDF cargado en un registro de libro nuevo, se moverá el PDF a su lugar correspondiente, se creará el registro del libro, se irá al modo edición de dicho libro y se cerrará la solicitud.
-6. Los administradores podrán rechazar una solicitud con libro PDF, lo que cierra la solicitud y elimina el archivo PDF del servidor.
-7. Los administradores pueden dar por cerrada una solicitud sin libro PDF.
+- Un usuario puede iniciar sesión si su estado permite el acceso.
+- Login acepta correo electrónico y contraseña.
+- Las credenciales se verifican en el backend.
+- Las contraseñas se almacenan como hash de PHP.
 
-Libros
+### Recuperación
 
-8. Los administradores pueden al buscar libros, ver los que han sido eliminados mediante is_activo, esto con un filtro para ello.
-9. Los administradores pueden crear un libro nuevo, subiendo el PDF y llenando los campos necesarios (is_activo por defecto true).
-10. Los administradores pueden editar un libro existente, incluyendo el cambio de is_activo que elimina sibólicamente al libro sin riesgos de perder el PDF.
+- Un usuario no autenticado puede solicitar recuperación con su correo.
+- El sistema genera una clave aleatoria temporal.
+- La clave se guarda con hash y se envía al correo.
+- La respuesta no debe confirmar si el correo existe.
 
-Etiquetas
+### Cambio de contraseña
 
-11. Los administradores pueden ver la lista comleta de etiquetas, con carga no bajo demanda ni filtros.
-12. Los administradores pueden crear una nueva etiqueta.
-13. Los administradores pueden editar una etiqueta existente.
-14. Los administradores pueden eliminar definitivamente una etiqueta solo si ningún libro la usa.
+Un usuario autenticado puede cambiar su contraseña proporcionando:
 
-Autores
+- Contraseña actual.
+- Contraseña nueva.
+- Confirmación de la contraseña nueva.
 
-15. Los administradores pueden buscar a los autores, listándolos con filtrado de búsqueda y carga bajo demanda.
-16. Los administradores pueden crear un nuevo autor.
-17. Los administradores pueden editar un autor existente.
-18. Los administradores pueden eliminar definitivamente un autor solo si ningún libro lo usa.
+Al cambiarla, la clave temporal de recuperación debe quedar eliminada.
 
-Países
+### Perfil propio
 
-19. Los administradores pueden ver la lista comleta de países, con carga no bajo demanda ni filtros.
-20. Los administradores pueden crear un nuevo país.
-21. Los administradores pueden editar un país existente.
-22. Los administradores pueden eliminar definitivamente un país solo si ningún libro o usuario lo usa.
+Un usuario puede editar:
 
-Idiomas
+- Alias.
+- País.
+- Avatar.
+- Descripción.
+- Link.
+- Teléfono.
+- Visibilidad pública.
 
-23. Los administradores pueden ver la lista comleta de idiomas, con carga no bajo demanda ni filtros.
-24. Los administradores pueden crear un nuevo idioma.
-25. Los administradores pueden editar un idioma existente.
-26. Los administradores pueden eliminar definitivamente un idioma solo si ningún libro lo usa.
+No puede cambiar desde su perfil su nombre legal, nacimiento, género, zodiaco, estado ni rol.
 
-Eventos
+## 5. Usuarios
 
-27. Los administradores al buscar eventos, tendrán además un filtro que permite ver eventos pasados u otro para eliminados.
-28. Los administradores podrán crear eventos llenando los datos necesarios, subiendo la imágen opcional (is_activo por defecto true, is_solofile si se elige).
-29. Los administradores pueden editar eventos existentes, incluido cambiar su is_activo para eliminarlos.
+### Consulta general
 
-Auditorías
+Los usuarios activos pueden buscar usuarios por:
 
-30. Los administradores pueden ver la lista de auditorías cargada bajo demanda, y hacer búsqueda filtrada, esta lista se llena automáticamente solo con las acciónes de los administradores dentro de los requerimientos funcionales administrativos (no incluye busquedas ni visualización, solo modificación de datos).
+- Alias parcial.
+- Género.
+- País, incluyendo Colombia o país distinto de Colombia.
+- Zodiaco.
+- Presencia o ausencia de link.
+- Visibilidad pública.
+- Última actividad desde una fecha.
 
-Estadísticas
+Los resultados se cargan bajo demanda y muestran el alias, nunca el nombre legal.
 
-31. Los administradores podrán ver estadísticas de uso del sistema, por ejemplo, número de libros, de usuarios activos, etc.
+Los usuarios con `is_visible=false` tienen información limitada:
 
-Exportación
+- Alias.
+- Avatar.
 
-32. Los administradores podrán descargar un backup de todos los libros PDF en un ZIP (no incluye los solicitados).
-33. Los administradores podrán descargar 3 estructuras de datos: libros, usuarios y eventos, como tablas CSV en un ZIP, para tener la información del sitio a salvo ante posibles cierres.
+### Detalle general
 
-## Requerimientos No Funcionales
+Un perfil visible puede mostrar:
 
-1. Cuando los usuarios cargan sus fotos de perfil, pueden hacerlo en PNG, JPG, JPEG, BMP, WebP, JIF a cualquier resolución, pero el script `scripts/procesa_fotos.js` transformará las imágenes a 128x128 px, tratando de eliminar su background y retornándolas en formato WebP.
-2. Los libros subidos deben estar en formato PDF y conservarán sus nombres originales al ser almacenados en `data/libros/*` o `data/solicitudes/*`.
-3. Las imágenes cargadas que sean destinadas a `data/eventos/*`, pueden ser solicitadas en PNG, JPG, JPEG, BMP, WebP, JIF a cualquier resolución, pero el script `scripts/procesa_panfletos.js` transformará las imágenes a 1024 px de ancho por un alto proporcional (mantiene aspecto) y retornándolas en formato WebP.
-4. Siempre que se buscan registros y se muestran en lista, la carga es bajo demanda con cursor AJAX, esto para cargar la información a tramos.
-5. Cuando se buscan libros o eventos y se visualiza uno, esto no debe recargar la búsqueda, es decir que al dejar de ver el elemento visto a detalle, se deben conservar los filtros, ordenamiento, resultados ya cargados y el cursor para más carga bajo demanda.
-6. Los filtros y ordenamientos elegidos en la interfaz, deben mantenerse entre cambio de páginas, quizá guardando la configuración como cookies.
-7. Cuando se crea un libro, usuario o evento, en caso de requerirse un idioma, país, autor o etiqueta que no existe aún, el sistema debe permitir su creación in situ, para evitar tener que navegar a otras páginas, simplemente a la par que se crea por ejemplo el libro, se crea la nueva etiqueta.
-8. Cuando se crea un libro, usuario o evento, debe haber facilidad para buscar un idioma, país, autor o etiqueta, más que con un selector de cientos de ítems, debe poder quizá escribirse por ejemplo el nombre del autor y que lo vaya buscando para su elección.
-9. cuando al editar una tabla que tiene filename, se elimina el archio actual (queda filename vacío o null), o cambiarse el archivo por uno nuevo subido, siempre eliminar el anterior, para evitar tener archivos no referenciados en tabla en el servidor.
-10. para los archivos de `data/eventos/*` y `data/fotos/*`, al subirlos siempre se renombrarán con hash aleatorio, dado que al ser nombres únicos no queremos colisiónes por nombres comunes.
+- Alias.
+- Edad calculada en años.
+- Género.
+- País.
+- Avatar circular.
+- Zodiaco.
+- Descripción.
+- Link externo.
+- Actividad.
 
-## Despliegue
+Un usuario restringido no puede ver información detallada de otros usuarios.
+
+### Administración
+
+Los administradores pueden:
+
+- Buscar usuarios bloqueados, eliminados y no visibles.
+- Ver toda la información necesaria para administrar una cuenta.
+- Crear usuarios.
+- Editar usuarios.
+- Cambiar estado.
+
+Los datos de creación son:
+
+- Nombre.
+- Fecha de nacimiento.
+- Género.
+- País.
+- Zodiaco.
+- Correo electrónico.
+- Visibilidad.
+- Estado inicial Miembro.
+
+Solo Master puede convertir una cuenta en Administrador o Master, o quitar esos roles.
+
+## 6. Libros
+
+### Consulta
+
+Los usuarios pueden buscar libros por:
+
+- Nombre parcial.
+- Autor parcial.
+- Idioma.
+- País.
+- Una o varias etiquetas.
+
+El ordenamiento disponible es por:
+
+- Fecha de registro.
+- Calificación.
+- Descargas.
+- Vistas.
+- Fecha de publicación.
+
+Los resultados se cargan bajo demanda mediante cursor.
+
+### Detalle
+
+Una ficha de libro muestra:
+
+- Nombre.
+- Autor.
+- Idioma.
+- País.
+- Fecha de publicación.
+- Descripción.
+- Vistas.
+- Descargas.
+- Calificación promedio.
+- Etiquetas.
+- PDF disponible.
+- Comentarios y calificaciones de usuarios.
+
+Abrir el PDF debe incrementar las vistas. Descargarlo debe incrementar las descargas.
+
+Un usuario restringido no puede leer ni descargar PDF.
+
+### Calificaciones y comentarios
+
+Cada usuario puede tener una única interacción por libro.
+
+- Puede calificar con 1 a 5 estrellas.
+- Puede quitar la calificación usando 0.
+- Puede crear o editar un comentario.
+- Puede eliminar el comentario enviándolo vacío.
+
+La calificación promedio debe recalcularse desde las calificaciones válidas.
+
+### Administración
+
+Los administradores pueden:
+
+- Buscar libros activos e inactivos.
+- Crear libros con PDF obligatorio.
+- Editar todos los datos de un libro.
+- Desactivar simbólicamente un libro sin perder el PDF.
+- Crear o buscar autores, idiomas, países y etiquetas in situ.
+
+Los PDF oficiales conservan su nombre original en `data/libros/`.
+
+## 7. Eventos
+
+### Consulta
+
+Los usuarios pueden buscar eventos por:
+
+- Nombre parcial.
+- Costo máximo.
+- Opción exclusiva para eventos gratuitos.
+
+El listado se ordena por fecha y hora y solo muestra eventos activos desde el día actual hacia el futuro.
+
+### Detalle
+
+Una ficha de evento puede mostrar:
+
+- Nombre.
+- Fecha y hora.
+- Lugar.
+- Responsable.
+- Etiqueta.
+- Libro relacionado.
+- Descripción.
+- Link externo.
+- Costo.
+- Imagen promocional.
+- Aforo.
+
+Si `is_solofile=true`, la imagen contiene la información principal y puede funcionar como enlace al evento o al libro asociado.
+
+El detalle incluye comentarios y respuestas de asistencia de otros usuarios.
+
+### Comentarios y asistencia
+
+Cada usuario puede tener una única interacción por evento.
+
+- Puede comentar.
+- Puede editar o eliminar su comentario.
+- Puede elegir o cambiar una asistencia.
+- Las estadísticas públicas deben reflejar inmediatamente la asistencia actual.
+
+### Administración
+
+Los administradores pueden:
+
+- Buscar eventos activos e inactivos.
+- Buscar eventos pasados y futuros.
+- Crear eventos con imagen opcional.
+- Editar eventos.
+- Desactivar simbólicamente un evento sin eliminar su historial o imagen.
+
+Las imágenes se procesan a WebP con 1024 px de ancho y alto proporcional mediante `scripts/procesa_panfletos.js`.
+
+## 8. Solicitudes
+
+Las solicitudes son mensajes enviados por miembros a los administradores.
+
+### Solicitudes del usuario
+
+Un usuario puede:
+
+- Crear una solicitud con PDF opcional y comentario opcional.
+- No enviar una solicitud vacía.
+- Ver sus solicitudes vigentes.
+- No editar una solicitud creada.
+
+Una solicitud queda asociada al usuario autenticado y comienza con `atendedor_id=null`.
+
+### Administración de solicitudes
+
+Los administradores pueden:
+
+- Buscar solicitudes vigentes bajo demanda.
+- Filtrar solicitudes con o sin PDF.
+- Cerrar una solicitud sin PDF.
+- Rechazar una solicitud con PDF y eliminar el archivo.
+- Convertir una solicitud con PDF en un libro oficial.
+
+Antes de convertir una solicitud, el administrador puede buscar si el libro ya existe.
+
+Al convertir:
+
+1. El PDF se mueve a `data/libros/`.
+2. Se crea el registro oficial del libro.
+3. Se abre la edición del libro recién creado.
+4. Se cierra la solicitud.
+
+## 9. Catálogos administrativos
+
+Los administradores mantienen los catálogos necesarios para libros y eventos.
+
+### Etiquetas
+
+- Se muestran en lista completa sin carga bajo demanda.
+- Pueden crearse y editarse.
+- Solo pueden eliminarse si ningún libro las usa.
+
+### Autores
+
+- Se buscan con carga bajo demanda por nombre.
+- Pueden crearse y editarse.
+- Solo pueden eliminarse si ningún libro los usa.
+
+### Países
+
+- Se muestran en lista completa sin carga bajo demanda.
+- Pueden crearse y editarse.
+- Solo pueden eliminarse si ningún usuario ni libro los usa.
+
+### Idiomas
+
+- Se muestran en lista completa sin carga bajo demanda.
+- Pueden crearse y editarse.
+- Solo pueden eliminarse si ningún libro los usa.
+
+Al crear libros, usuarios o eventos, los formularios deben permitir búsqueda rápida y creación in situ de catálogos necesarios.
+
+## 10. Auditorías y estadísticas
+
+### Auditorías
+
+Los administradores pueden consultar modificaciones administrativas con carga bajo demanda.
+
+Los filtros son:
+
+- Administrador.
+- Rango de fechas.
+- Tipo de acción.
+
+Las auditorías se crean automáticamente para modificaciones administrativas. Las búsquedas y visualizaciones no generan auditorías.
+
+### Estadísticas
+
+El panel administrativo puede mostrar:
+
+- Eventos totales y activos.
+- Usuarios totales y activos.
+- Usuarios administradores activos.
+- Usuarios no administradores activos.
+- Distribución por género.
+- Usuarios activos durante el último día, semana y mes.
+- Libros activos.
+- Vistas y descargas totales.
+- Asistencias totales y de eventos activos.
+- Comentarios de eventos y libros.
+- Solicitudes totales y vigentes.
+- Cantidad de libros activos por etiqueta, idioma, país o autor.
+
+## 11. Exportación y respaldo
+
+Los administradores pueden descargar:
+
+- Un ZIP con todos los PDF oficiales, sin incluir solicitudes.
+- Un ZIP con tres CSV:
+  - Libros.
+  - Usuarios.
+  - Eventos.
+
+Los CSV deben preservar la información útil del sitio sin contraseñas, hashes, tokens ni datos privados de recuperación.
+
+## 12. Listas bajo demanda
+
+Las búsquedas con resultados en lista deben usar carga bajo demanda mediante cursor AJAX.
+
+Esta regla aplica a:
+
+- Libros.
+- Usuarios.
+- Eventos.
+- Solicitudes.
+- Autores.
+- Auditorías.
+
+Los catálogos completos de etiquetas, países e idiomas no usan carga bajo demanda.
+
+Al abrir un libro o evento detallado:
+
+- No se recarga el listado.
+- Se conservan filtros.
+- Se conserva el ordenamiento.
+- Se conservan los resultados ya cargados.
+- Se conserva el cursor para cargar más resultados.
+
+Los filtros pueden persistirse entre páginas mediante cookies u otro mecanismo adecuado.
+
+## 13. Archivos persistidos
+
+| Ruta | Contenido |
+|---|---|
+| `data/libros/` | PDF oficiales |
+| `data/solicitudes/` | PDF enviados por solicitudes |
+| `data/fotos/` | Avatares WebP |
+| `data/eventos/` | Imágenes WebP promocionales |
+
+Reglas generales:
+
+- Los PDF deben conservar el nombre original.
+- Los PDF se aceptan únicamente como PDF válidos.
+- Las fotos pueden cargarse como PNG, JPG, JPEG, BMP, WebP o JIF y deben transformarse a 128x128 WebP con `scripts/procesa_fotos.js`.
+- Las imágenes de eventos pueden cargarse como PNG, JPG, JPEG, BMP, WebP o JIF y deben transformarse a 1024 px de ancho con `scripts/procesa_panfletos.js`.
+- Fotos e imágenes de eventos se renombran con hash aleatorio.
+- Al reemplazar o eliminar un archivo, el archivo anterior se elimina después de confirmar correctamente la operación.
+- Los archivos no deben exponerse mediante rutas arbitrarias ni fuera de las carpetas indicadas.
+
+## 14. Diseño responsive
+
+La aplicación utiliza dos estructuras principales.
+
+### Móvil
+
+- Header superior con avatar, alias, logotipo y configuración.
+- Navegación lateral superpuesta o desplegable.
+- Panel superpuesto de filtros.
+- Lista con scroll bajo demanda.
+- Detalle superpuesto sobre la lista.
+
+### Escritorio
+
+- Header superior.
+- Navegación fija a la izquierda.
+- Barra superior de filtros y búsqueda.
+- Listado con scroll a la izquierda.
+- Ficha detallada o formulario con scroll propio a la derecha.
+
+El estilo visual completo se describe en `front_data/design.md`.
+
+## 15. Zona horaria
+
+Toda la lógica temporal debe usar la zona horaria de Colombia:
+
+```text
+America/Bogota
+```
+
+Los rangos de hoy, semana, mes y eventos se calculan con hora local.
+
+## 16. Seguridad
+
+Toda entrada debe validarse tanto en frontend como en backend.
+
+Obligaciones:
+
+- Usar consultas preparadas mediante `doQuery()` o las funciones maestras de `backend/config.php`.
+- Proteger operaciones de modificación con CSRF.
+- Obtener usuario y rol desde la sesión.
+- No confiar en identificadores o roles enviados por el cliente.
+- Escapar el contenido antes de mostrarlo en HTML.
+- No exponer contraseñas, hashes, tokens, claves SMTP ni datos privados.
+- Validar nombre, MIME y tamaño de archivos.
+- No aceptar rutas locales o absolutas proporcionadas por el cliente.
+- Verificar autorización nuevamente en cada operación sensible.
+
+No modificar `backend/config.php`, `backend/email.php`, `backend/database.php` ni `backend/database.md` sin una instrucción explícita.
+
+## 17. Despliegue
 
 1. Subir todos los archivos al servidor.
-2. Colocar las credenciales de la DB en `backend/config.php`.
-3. colocar las credenciales de SMTP en `backend/email.php`.
-4. ejecutar el script `backend/database.php` para crear las tablas por primera vez.
-5. insertar un primer usuario y ponerle su correo electrónico válido y estado de administrador Master (rol).
-6. hacer la recuperación de contraseña para poder entrar con dicho usuario.
+2. Configurar credenciales de base de datos en `backend/config.php`.
+3. Configurar credenciales SMTP en `backend/email.php`.
+4. Ejecutar `backend/database.php` para crear las tablas por primera vez.
+5. Insertar el primer usuario con correo válido y estado Master.
+6. Usar el flujo de recuperación de contraseña para entrar como Master.
+7. Realizar pruebas en XAMPP y verificar permisos y archivos antes del despliegue en Hostinger.
+
+## 18. Tecnologías y restricciones
+
+Tecnologías permitidas:
+
+- HTML5.
+- CSS3.
+- JavaScript nativo.
+- PHP.
+- MySQL/MariaDB.
+
+Herramientas de ejecución:
+
+- XAMPP para desarrollo y pruebas.
+- Hostinger como despliegue previsto.
+
+Restricciones:
+
+- No usar frameworks.
+- No añadir dependencias externas sin autorización expresa.
+- Mantener separación entre presentación, lógica y archivos persistidos.
+- Mantener funciones pequeñas y reutilizables.
+- Mantener nombres descriptivos y consistentes.
+- Preferir `const`, `let`, `addEventListener` y `async/await` en JavaScript.
+- No crear documentación oficial ni archivos nuevos sin permiso explícito.
 
 ## Créditos
 
 - Ing. Omar Jordán Jordán (Omwekiatl), desarrollador principal.
 - Software desarrollado mayormente con asistencia de IA.
-- Licencia privativa, este desarrollo pertenece a su creador y al grupo Aquelarre de Cali - Colombia.
+- Licencia privativa. Este desarrollo pertenece a su creador y al grupo Aquelarre de Cali, Colombia.

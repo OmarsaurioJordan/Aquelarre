@@ -1,26 +1,196 @@
-# Diseño de Estilo
+# Diseño visual compartido
 
-- Se tiene la imágen `front_data/background.png` la cuál pretende ser un fondo para la aplicación, estático, escalable en móvil y mosaicos en escritorio.
-- Se tiene `front_data/estilos.css` que es donde estarán las clases CSS reutilizables para toda la aplicación, debe haber botónes, selectores, paneles, fichas, etc, returlizables y constantes para todo el sistema.
-- Se tiene `front_data/paleta.css` que es donde estarán los colores, la paleta constante usada por `front_data/estilos.css`, también tendrá a las tipografías de toda la aplicación, este es un archivo maestro (aclarar que tiene la paleta de colores sólida y la sub paleta de colores con opacidad, los que se usan constantemente cuando sean necesarios).
-- Se tiene `front_data/referencia.png` que es una imágen de referencia artística, así debe lucir la aplicación, sus colores y estilo artístico.
-- Se tiene `front_data/icono.png` el icono que aparecerá en la pestaña superior y en donde sea necesario.
-- Se tene `front_data/logotipo.png` y `front_data/isotipo.png`, que son como un header con el título y el icono más grande, para ser usados cuando se necesite, por ejemplo el logotipo o header puede colocarse en la parte superior de la aplicación.
-- Se tiene `front_data/body.png`, que es el logotipo + isotipo, una imágen más grande que puede quizá usarse en pantallas de carga o bienvenida.
-- Si tuviese que describirse en texto el estilo de la App sería: ilustración arcana o mística con colores morado, fucsia, dorado y azul oscuro, con símbolos astrológicos, Wicca, geometría sagrada, estrellas, velas, libros, talismanes y símbolos naturales como hojas y raíces, utiliza un trazo suave sin líneas de bordes, composiciónes armoniosas que transmiten paz y magia, también tener en cuenta que es arte no realista, tirando a ilustración cartoon detallada.
-- la aplicación es principalmente para móvil, con responsividad a escritorio.
-- la paleta de colores se aproxima a un tema oscuro que descanse la vista.
+## 1. Identidad visual
 
-## Estructura Móvil
+Aquelarre utiliza una ilustración arcana y mística con una estética cartoon detallada y no realista.
 
-- arriba está el header de la App, con 3 partes: izquierda el avatar y alias truncado del usuario logeado, centro el "logotipo.png" de la App, derecha el círculo botón de configuración que va al apartado de opciónes (clikeable).
-- botón pequeño en la parte superior izquierda bajo el header, muestra u oculta el panel de navegación, cuando se muestra, llega al 40% de la pantalla, listando los botónes con títulos que van a las otras interfaces (ver interfaces en el design general y de administradores).
-- en el cuerpo de la aplicación, tenemos un botón ariba a la derecha, que abre el panel de filtros y ordenamiento, con su botón de búsqueda, este panel se superpone sobre el cuerpo.
-- en el cuerpo como tal está la lista de descubrimientos al buscar registros, con su scroll y crecimiento bajo demanda.
-- al seleccionar un registro, la información detallada de él aparece superpuesta como un panel encima del cuerpo de búsqueda y resultados.
+Elementos visuales recurrentes:
 
-## Estructura Escritorio
+- Símbolos astrológicos.
+- Motivos Wicca.
+- Geometría sagrada.
+- Estrellas y velas.
+- Libros y talismanes.
+- Hojas y raíces.
+- Composición suave y armoniosa.
+- Bordes visuales suaves o ausentes.
+- Sensación de paz y magia.
 
-- arriba está el header de la App, muy similar al de móvil.
-- a la izquierda hay un panel fijo de navegación, con botónes a todas las interfaces (ver interfaces en el design general y de administradores).
-- para los apartados que hacen CRUD, se tiene en el cuerpo de la aplicación 3 partes: arriba una barra horizontal con las opciónes de filtros, ordenamiento y botón de búsqueda. abajo se divide en dos: izquierda el panel con el listado de registros hallados y srcoll para seguir bajando y buscando más bajo demanda. derecha ficha grande con su propio scroll, que muestra información ampliada del registro seleccionado, pudiendo además mostrar ahí los páneles de edición y creación, de estar disponibles.
+La paleta general debe aproximarse a un tema oscuro que descanse la vista.
+
+Colores principales:
+
+- Morado.
+- Fucsia.
+- Dorado.
+- Azul oscuro.
+
+## 2. Recursos gráficos
+
+### Fondo
+
+`front_data/background.png`
+
+- Fondo estático de la aplicación.
+- Debe conservar proporciones y escalar en móvil.
+- Puede repetirse como mosaico en escritorio.
+
+### Estilos
+
+`front_data/estilos.css`
+
+- Contiene las clases CSS reutilizables.
+- Debe incluir botones, controles, paneles, fichas y estados visuales comunes.
+- Las vistas deben reutilizar estas clases para mantener coherencia.
+
+### Paleta
+
+`front_data/paleta.css`
+
+- Contiene los colores sólidos.
+- Contiene variantes con opacidad usadas repetidamente.
+- Contiene las tipografías globales.
+- Actúa como archivo maestro de variables visuales para `front_data/estilos.css`.
+
+No modificar estilos globales sin evaluar su efecto sobre todas las vistas.
+
+### Imágenes de identidad
+
+`front_data/referencia.png`
+
+- Referencia artística principal.
+- Define la intención visual que deben seguir iconos, fondos y componentes.
+
+`front_data/icono.png`
+
+- Icono de pestaña y uso compacto.
+
+`front_data/logotipo.png`
+
+- Marca horizontal para usar en el header.
+
+`front_data/isotipo.png`
+
+- Símbolo aislado de la aplicación.
+
+`front_data/body.png`
+
+- Composición más grande del logotipo e isotipo.
+- Puede usarse en bienvenida, carga o inicio de sesión.
+
+## 3. Componentes visuales
+
+Implementar componentes reutilizables cuando varias vistas compartan la misma necesidad:
+
+- Botones principales y secundarios.
+- Campos de texto.
+- Selectores.
+- Buscadores.
+- Paneles.
+- Tarjetas o fichas.
+- Ventanas modales o superpuestas.
+- Mensajes de éxito y error.
+- Estados vacíos.
+- Indicadores de carga.
+- Controles para filtros y paginación.
+
+Mantener los componentes en `front_data/estilos.css` y no duplicar variantes locales sin una razón visual clara.
+
+Los controles deben tener estados visibles de foco, disponibilidad y error.
+
+## 4. Diseño móvil
+
+El dispositivo móvil es la plataforma principal.
+
+### Header
+
+El header superior contiene tres zonas:
+
+1. Izquierda: avatar y alias truncado del usuario autenticado.
+2. Centro: `logotipo.png`.
+3. Derecha: botón circular de configuración que conduce a las opciones de sesión.
+
+### Navegación
+
+Debajo del header hay un botón pequeño en la esquina superior izquierda.
+
+- Muestra u oculta el panel de navegación.
+- El panel puede ocupar hasta el 40% del ancho de pantalla.
+- Lista los módulos generales y administrativos permitidos para el usuario.
+- Debe respetar el estado y rol de la sesión.
+
+### Filtros
+
+En la parte superior derecha del cuerpo existe un botón de filtros.
+
+- Abre un panel superpuesto.
+- Permite ingresar filtros y ordenamiento.
+- Contiene un botón de búsqueda.
+- Permite cerrar el panel sin perder la configuración seleccionada.
+
+### Lista
+
+El cuerpo principal contiene la lista de resultados.
+
+- Usa scroll vertical.
+- Carga más elementos bajo demanda.
+- Representa cada registro con una ficha clicable.
+
+### Detalle
+
+Al seleccionar un registro:
+
+- Se abre un panel superpuesto encima de la lista.
+- Puede cerrarse para volver a los resultados.
+- Al volver, deben conservarse filtros, ordenamiento, resultados cargados y cursor.
+
+## 5. Diseño escritorio
+
+El escritorio mantiene el mismo header y presenta más información horizontalmente.
+
+### Header
+
+El header superior es similar al móvil y conserva:
+
+- Avatar y alias.
+- Logotipo.
+- Acceso a opciones.
+
+### Navegación
+
+En el lado izquierdo hay un panel fijo de navegación con accesos a los módulos permitidos.
+
+### CRUD
+
+Los módulos administrativos y las vistas de edición usan una estructura de tres zonas:
+
+1. Barra superior con filtros, ordenamiento y búsqueda.
+2. Panel izquierdo con el listado y scroll bajo demanda.
+3. Panel derecho con la ficha detallada, ampliada y con scroll propio.
+
+El panel derecho puede mostrar además:
+
+- Formularios de edición.
+- Formularios de creación.
+- Confirmaciones de eliminación.
+- Búsquedas auxiliares o creación in situ.
+
+## 6. Comportamiento responsive
+
+- Usar tamaños relativos y puntos de ruptura claros.
+- Evitar interfaces que dependan de tamaños fijos de teléfono.
+- Permitir scroll independiente solo cuando sea necesario.
+- Conservar funcionalidad completa al cambiar entre móvil y escritorio.
+- Mantener el mismo modelo de datos y navegación en ambos diseños.
+- Priorizar espacios táctiles adecuados para móvil.
+- Evitar textos largos sin saltos visuales ni truncamiento controlado.
+
+## 7. Accesibilidad visual
+
+- Mantener contraste suficiente en tema oscuro.
+- No usar el color como único indicador de estado.
+- Mostrar foco visible en controles.
+- Usar etiquetas visibles o alternativas textuales.
+- Permitir navegación por teclado.
+- Usar textos alternativos en imágenes y estados interactivos.
+- Evitar movimiento innecesario o parpadeos.

@@ -1,19 +1,37 @@
-# Database para Aquelarre
+# Base de datos de Aquelarre
 
-**Notas:**
-- todas las tablas del proyecto comenzarán por `aqlr_*` antes de su nombre, y los nombres de tablas son en minúsculas sin acentos.
-- el archivo `backend/database.php` es el que generará las tablas en la DB mediante SQL en PHP, cuando es llamado las genera solo si no existen, luego les quema los datos en caso de que fueran las tables recién creadas.
-- proteger la eliminación de llaves foráneas al hacer Delete, y actualizarlas en cascada con Update.
-- la IA no debe modificar la DB bajo criterio propio, una vez creada solo una órden puntual puede permitir una modificación mediante IA.
+## 1. Alcance
 
-## Etiquetas
-- id (int): llave primaria
-- nombre (varchar): único, el texto completo que describe a la etiqueta
-- alias (varchar): único, una versión abreviada del nombre
-- description (varchar): texto que explica el concepto de la etiqueta
+Este documento define el esquema lógico existente de Aquelarre. Su estructura debe considerarse estable.
 
-**Quemados:**
-(por ahora nombre y alias coinciden, sin descripción)
+Reglas generales:
+
+- Todas las tablas usan el prefijo `aqlr_`.
+- Los nombres de tablas y columnas usan minúsculas sin acentos.
+- `backend/database.php` crea únicamente tablas que no existan y carga datos quemados al crear una tabla por primera vez.
+- No modificar la estructura por criterio propio.
+- Una modificación estructural requiere una instrucción explícita y puntual.
+- Las eliminaciones por llave foránea deben estar protegidas.
+- Las actualizaciones pueden propagarse en cascada únicamente cuando corresponda.
+- Los identificadores y relaciones son enteros.
+- Las fechas sin hora representan fechas de calendario.
+- Las fechas con hora usan la zona horaria local de Colombia.
+
+## 2. Tablas de catálogo
+
+### aqlr_etiquetas
+
+Clasifica libros y eventos por tema.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre completo; único |
+| `alias` | varchar | Nombre abreviado; único |
+| `description` | varchar | Explicación opcional |
+
+Datos quemados iniciales, con nombre y alias iguales y sin descripción:
+
 1. Alquimia
 2. Ángeles
 3. Alta Magia
@@ -69,11 +87,17 @@
 53. Wicca
 54. Yoga
 
-## Asistencias
-- id (int): llave primaria
-- nombre (varchar): único, identifica a qué hace referencia esta asistencia
+### aqlr_asistencias
 
-**Quemados:**
+Opciones disponibles para responder a un evento.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre único |
+
+Datos quemados iniciales:
+
 1. Estoy ahí
 2. En camino
 3. Yo iré
@@ -81,147 +105,253 @@
 5. Me interesa
 6. Nada
 
-## Idiomas
-- id (int): llave primaria
-- nombre (varchar): único, nombre completo del idioma
-- alias (varchar): único, código universal del idioma
+### aqlr_idiomas
 
-**Quemados:**
-1. Español (ES)
-2. Inglés (EN)
-3. Francés (FR)
-4. Portugués (PT)
-5. Alemán (DE)
-6. Italiano (IT)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre completo; único |
+| `alias` | varchar | Código universal; único |
 
-## Paises
-- id (int): llave primaria
-- nombre (varchar): único, nombre completo del país
-- alias (varchar): único, código universal del país
+Datos quemados iniciales:
 
-**Quemados:**
-1. Colombia (CO)
+| Nombre | Alias |
+|---|---|
+| Español | ES |
+| Inglés | EN |
+| Francés | FR |
+| Portugués | PT |
+| Alemán | DE |
+| Italiano | IT |
 
-## Generos
-- id (int): llave primaria
-- nombre (varchar): único, cómo se llama el género de identidad sexual
-- alias (varchar): único, un solo caracter que compacta al concepto del género
+### aqlr_paises
 
-**Quemados:**
-1. Mujer (F)
-2. Hombre (M)
-3. Otro (T)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre completo; único |
+| `alias` | varchar | Código universal; único |
 
-## Estados
-- id (int): llave primaria
-- nombre (varchar): único, título descriptivo del estado
+Dato quemado inicial:
 
-**Quemados:**
-1. Miembro, usuario que puede entrar e interactuar con la aplicación de forma genérica
-2. Restringido, usuario que puede entrar a la aplicación, pero no puede ver PDFs ni descargarlos, ni ver información de los usuarios ni hacer solicitudes
-3. Bloqueado, este usuario no puede entrar a la aplicación pero tampoco está eliminado
-4. Eliminado, se ha dado de baja esta cuenta de usuario
-5. Administrador, tiene permisos para manejar en modo administrativo, pero no cambia permisos administrativos
-6. Master, es un administrador superior, capaz de cambiar permisos administrativos
+| Nombre | Alias |
+|---|---|
+| Colombia | CO |
 
-## Autors
-- id (int): llave primaria
-- nombre (varchar): único, el nombre completo del autor
-- nacimiento (timestamp): la fecha sin hora, de nacimiento del autor
-- genero_id (int): cuál es el género del autor
+### aqlr_generos
 
-## Usuarios
-- id (int): llave primaria
-- nombre (varchar): nombre y apellidos del usuario, información legal no pública
-- alias (varchar): único, nombre con el que se identifica, así le verán los otros usuarios
-- nacimiento (timestamp): la fecha sin hora, de nacimiento del usuario
-- genero_id (int): cuál es el género del usuario
-- pais_id (int): cuál es el país en que se encuentra el usuario
-- filename (varchar): único, opcional, nombre de la imágen WebP para avatar que se aloja en `data/fotos/*`
-- zodiaco (int): número del signo zodiacal, 0:indefinido, 1:Aries ... 12:Piscis
-- description (varchar): texto sobre una mediana biografía del usuario
-- link (varchar): url web para invitar a alguna red social del usuario
-- telefono (varchar): opcional, es privado ya que es para acceso administrativo
-- is_visible (bool): si false, no podrá ser visto, se verá como anónimo sin información
-- estado_id (int): esto define los permisos de acceso y funcionalidades
-- actividad (timestamp): la última vez que usó la aplicación, cada que hace búsquedas y consultas actualiza
-- actualiza (timestamp): cuándo fué la última vez que editó su información
-- registro (timestamp): cuándo fué la primera vez que se creó el registro
+Representa género de identidad sexual.
 
-## Sesions
-- id (int): llave primaria
-- usuario_id (int): relación 1:1 con un usuario
-- email (varchar): único, correo electrónico para recuperación de contraseña
-- password (varchar): contraseña actual, encriptada con hash de PHP
-- pass_recupera (varchar): contraseña aleatoria, encriptada con hash PHP, opción para login cuando se solicita enviarla al correo
-- token (varchar): cadena de símbolos aleatoria, para verificación de solicitudes HTTPS
-- fecha_token (timestamp): tiempo en que fué creado el token, para ver expiración
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre completo; único |
+| `alias` | varchar | Caracter compacto; único |
 
-## Libros
-- id (int): llave primaria
-- filename (varchar): único, nombre del libro PDF que se aloja en `data/libros/*`
-- usuario_id (int): quién subió el libro al repositorio
-- nombre (varchar): único, el nombre para mostrar del libro
-- autor_id (int): opcional, quién es el autor del libro
-- idioma_id (int): opcional, idioma en que está escrito
-- pais_id (int): opcional, país en que fué publicado
-- publicado (timestamp): opcional, la fecha sin hora, en que fué publicado
-- description (varchar): opcional, una breve descripción o sinópsis
-- is_activo (bool): si es false el libro fué eliminado, evita pérdida del PDF
-- vistas (int): cada que alguien abre el PDF en el buscador suma
-- downloads (int): cada que alguien descarga el archivo PDF suma
-- calificacion (float): esto se calcula promediando de Usuarios_libros->calificacion, acá redundante por acceso rápido
-- actualiza (timestamp): cuándo fué la última vez que un administrador lo actualizó
-- registro (timestamp): cuándo fué la primera vez que se creó el registro
+Datos quemados iniciales:
 
-## Eventos
-- id (int): llave primaria
-- nombre (varchar): título del evento para mostrar al público
-- description (varchar): opcional, texto donde se muestran los detalles del evento
-- cuando (timestamp): fecha y hora del evento a futuro
-- donde (varchar): opcional, (si vacio, virtual) descripción textual del lugar en que se hará
-- usuario_id (int): identifica al administrador que creó el evento
-- etiqueta_id (int): opcional, la etiqueta que más describe al evento.
-- responsable_id (int): es un usuario_id, asociado al usuario que responde por el evento
-- libro_id (int): opcional, por si es un evento en torno a un libro
-- link (varchar): opcional, url web donde puede haber más información del evento
-- costo (int): en COP, si no tiene costo poues queda en 0, por defecto 0
-- filename (varchar): único, opcional, nombre de la imágen PNG que se aloja en `data/eventos/*`
-- is_solofile (bool): si true significa que mostrará solo la imágen PNG y no los otros datos, debido a que quizá ya estén en la imágen
-- is_activo (bool): si es false el evento fué eliminado
-- aforo (int): un apróximado de cuántas personas soporta el evento, por defecto 0, indefinido
+| Nombre | Alias |
+|---|---|
+| Mujer | F |
+| Hombre | M |
+| Otro | T |
 
-## Solicitudes
-- id (int): llave primaria
-- usuario_id (int): el usuario que hace la solicitud a los administradores
-- filename (varchar): único, opcional, nombre del libro PDF que se aloja en `data/solicitudes/*`
-- comentario (varchar): opcional, un mensaje dejado a los administradores, alguna observación que hacer
-- atendedor_id (int): por defecto nulo, cuando tiene un usuario_id asociado, es porque ese usuario administrador ya atendió la solicitud, estaría cerrada
-- registro (timestamp): cuándo fué la primera vez que se creó el registro
+### aqlr_estados
 
-## Etiquetas_libros
-- id (int): llave primaria
-- libro_id (int): libro conectado
-- etiqueta_id (int): etiqueta conectada
+Define el estado de acceso y rol de un usuario.
 
-## Usuarios_libros
-- id (int): llave primaria
-- libro_id (int): identificación del libro
-- usuario_id (int): identificación del usuario
-- calificacion (int): cuántas estrellas le da al libro, 0:sin_calificar, 1 a 5
-- comentario (varchar): texto breve de lo que opina el usuario sobre el libro
-- actualiza (timestamp): cuándo fué la última vez que se creó o editó el registro
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre único |
 
-## Usuarios_eventos
-- id (int): llave primaria
-- evento_id (int): identificación del evento
-- usuario_id (int): identificación del usuario
-- asistencia_id (int): la opinión del usuario sobre si asistirá o no, 0:sin_respuesta
-- comentario (varchar): texto breve de lo que opina el usuario sobre el evento
-- actualiza (timestamp): cuándo fué la última vez que se creó o editó el registro
+Datos quemados iniciales:
 
-## Auditorias
-- id (int): llave primaria
-- usuario_id (int): identificación del administrador que ejecutó una acción administrativa
-- accion (varchar): descripción textual de la acción administrativa
-- registro (timestamp): cuándo fué la primera vez que se creó el registro
+| Estado | Uso |
+|---|---|
+| Miembro | Puede entrar e interactuar genéricamente |
+| Restringido | Puede entrar, pero no ver PDF, no ver información detallada de usuarios ni hacer solicitudes |
+| Bloqueado | No puede entrar, pero la cuenta no está eliminada |
+| Eliminado | Cuenta dada de baja |
+| Administrador | Puede administrar, pero no cambiar permisos administrativos |
+| Master | Puede administrar y dar o quitar permisos administrativos |
+
+## 3. Tablas principales
+
+### aqlr_autors
+
+Catálogo de autores.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre completo; único |
+| `nacimiento` | timestamp | Fecha sin hora |
+| `genero_id` | int | Llave hacia `aqlr_generos.id` |
+
+### aqlr_usuarios
+
+Contiene identidad pública, datos administrativos y estado de acceso.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Nombre y apellidos; privado |
+| `alias` | varchar | Identificador público; único |
+| `nacimiento` | timestamp | Fecha sin hora |
+| `genero_id` | int | Llave hacia `aqlr_generos.id` |
+| `pais_id` | int | Llave hacia `aqlr_paises.id` |
+| `filename` | varchar | Avatar opcional único en `data/fotos/*` |
+| `zodiaco` | int | 0 indefinido; 1 Aries hasta 12 Piscis |
+| `description` | varchar | Biografía breve |
+| `link` | varchar | Sitio o red social |
+| `telefono` | varchar | Dato opcional privado |
+| `is_visible` | bool | Si es falso, el perfil público se limita a alias y avatar |
+| `estado_id` | int | Llave hacia `aqlr_estados.id` |
+| `actividad` | timestamp | Último uso registrado |
+| `actualiza` | timestamp | Última edición de información |
+| `registro` | timestamp | Fecha de creación |
+
+### aqlr_sesions
+
+Contiene credenciales y autenticación asociadas uno a uno con un usuario.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `usuario_id` | int | Llave única hacia `aqlr_usuarios.id` |
+| `email` | varchar | Correo único |
+| `password` | varchar | Contraseña actual con hash PHP |
+| `pass_recupera` | varchar | Contraseña temporal con hash PHP |
+| `token` | varchar | Token aleatorio de sesión HTTPS |
+| `fecha_token` | timestamp | Fecha de creación del token |
+
+Estos campos no deben exponerse en búsquedas ni respuestas públicas.
+
+### aqlr_libros
+
+Representa los PDF oficiales disponibles en la biblioteca.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `filename` | varchar | Nombre único del PDF en `data/libros/*` |
+| `usuario_id` | int | Usuario que agregó el libro |
+| `nombre` | varchar | Nombre público; único |
+| `autor_id` | int | Autor opcional |
+| `idioma_id` | int | Idioma opcional |
+| `pais_id` | int | País opcional |
+| `publicado` | timestamp | Fecha opcional sin hora |
+| `description` | varchar | Sinopsis opcional |
+| `is_activo` | bool | Si es falso, el libro fue eliminado simbólicamente |
+| `vistas` | int | Aperturas del PDF |
+| `downloads` | int | Descargas del PDF |
+| `calificacion` | float | Promedio de `aqlr_usuarios_libros.calificacion` |
+| `actualiza` | timestamp | Última actualización administrativa |
+| `registro` | timestamp | Fecha de creación |
+
+Desactivar un libro no elimina su PDF ni sus relaciones.
+
+### aqlr_eventos
+
+Representa eventos futuros o pasados administrados por la aplicación.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `nombre` | varchar | Título del evento |
+| `description` | varchar | Detalle opcional |
+| `cuando` | timestamp | Fecha y hora |
+| `donde` | varchar | Lugar textual; vacío representa virtual |
+| `usuario_id` | int | Administrador creador |
+| `etiqueta_id` | int | Etiqueta opcional |
+| `responsable_id` | int | Usuario responsable |
+| `libro_id` | int | Libro opcional relacionado |
+| `link` | varchar | URL opcional |
+| `costo` | int | Costo en COP; cero significa gratuito |
+| `filename` | varchar | Imagen opcional única en `data/eventos/*` |
+| `is_solofile` | bool | Si es verdadero, la imagen contiene toda la información |
+| `is_activo` | bool | Si es falso, el evento fue eliminado |
+| `aforo` | int | Capacidad aproximada; cero significa indefinido |
+
+### aqlr_solicitudes
+
+Representa solicitudes abiertas o cerradas enviadas a los administradores.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `usuario_id` | int | Usuario solicitante |
+| `filename` | varchar | PDF opcional único en `data/solicitudes/*` |
+| `comentario` | varchar | Mensaje opcional |
+| `atendedor_id` | int | Administrador que atendió; nulo mientras está vigente |
+| `registro` | timestamp | Fecha de creación |
+
+Una solicitud es vigente mientras `atendedor_id` sea nulo.
+
+## 4. Tablas de relación e interacción
+
+### aqlr_etiquetas_libros
+
+Relaciona varios libros con varias etiquetas.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `libro_id` | int | Llave hacia `aqlr_libros.id` |
+| `etiqueta_id` | int | Llave hacia `aqlr_etiquetas.id` |
+
+### aqlr_usuarios_libros
+
+Guarda la interacción única de cada usuario con un libro.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `libro_id` | int | Llave hacia `aqlr_libros.id` |
+| `usuario_id` | int | Llave hacia `aqlr_usuarios.id` |
+| `calificacion` | int | 0 sin calificar; 1 a 5 estrellas |
+| `comentario` | varchar | Opinión breve |
+| `actualiza` | timestamp | Última creación o edición |
+
+Debe existir como máximo un registro por combinación de libro y usuario.
+
+### aqlr_usuarios_eventos
+
+Guarda la interacción única de cada usuario con un evento.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `evento_id` | int | Llave hacia `aqlr_eventos.id` |
+| `usuario_id` | int | Llave hacia `aqlr_usuarios.id` |
+| `asistencia_id` | int | Llave hacia `aqlr_asistencias.id`; cero significa sin respuesta |
+| `comentario` | varchar | Opinión breve |
+| `actualiza` | timestamp | Última creación o edición |
+
+Debe existir como máximo un registro por combinación de evento y usuario.
+
+## 5. Auditorías
+
+### aqlr_auditorias
+
+Registra modificaciones administrativas.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `id` | int | Llave primaria |
+| `usuario_id` | int | Administrador que ejecutó la acción |
+| `accion` | varchar | Descripción textual |
+| `registro` | timestamp | Fecha de la acción |
+
+Las búsquedas y visualizaciones no generan auditorías. Solo se registran modificaciones administrativas documentadas.
+
+## 6. Integridad y eliminación
+
+- Un catálogo no debe eliminarse definitivamente si es utilizado por registros relacionados.
+- Las etiquetas se pueden eliminar solo si no están asociadas a libros.
+- Los autores se pueden eliminar solo si no tienen libros asociados.
+- Los países se pueden eliminar solo si no son usados por usuarios o libros.
+- Los idiomas se pueden eliminar solo si no son usados por libros.
+- Desactivar un libro o evento es una eliminación simbólica que conserva archivos e historial.
+- Reemplazar o eliminar un archivo debe evitar archivos huérfanos en `data/*`.

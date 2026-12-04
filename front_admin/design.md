@@ -1,55 +1,283 @@
-# Diseño Frontend Administrativo
+# Diseño del frontend administrativo
 
-**Notas:**
-- ver los estilos CSS descritos en `front_data/design.md`.
+## 1. Alcance
 
-## Autores
+Las vistas de `front_admin/*` solo están disponibles para usuarios con estado Administrador o Master.
 
-- **create:** formulario de creación del registro.
-- **edit:** formulario de edición del registro, permite eliminar si no está la llave foránea en uso.
-- **index:** muestra los registros en lista, filtrado según ingreso de texto que coincide con el nombre, carga bajo demanda.
+Un administrador normal puede modificar registros administrativos, pero no puede otorgar ni quitar permisos administrativos.
 
-## Etiquetas
+Solo Master puede cambiar estados administrativos.
 
-- **create:** formulario de creación del registro.
-- **edit:** formulario de edición del registro, permite eliminar si no está la llave foránea en uso.
-- **index:** muestra los registros en lista, filtrado según ingreso de texto que coincide con el nombre.
+Las reglas visuales se toman de `front_data/design.md`. Los formularios administrativos deben validar datos en el frontend y volver a validar toda autorización y entrada en el backend.
 
-## Eventos
+## 2. Usuarios
 
-- **create:** formulario de creación de ventos.
-- **edit:** formulario de edición de ventos, puede cambiar is_activo para eliminar el evento.
-- **index:** redirige a `front_general/eventos/index`, pero se recalca que un administrador tiene otros filtros disponibles: is_activo, ver eventos pasados o presente futuros, además tiene el botón de "crear nuevo evento". Y en la ficha ver, puede editar el evento.
+Ruta base: `front_admin/usuarios/`.
 
-## Idiomas
+### index.php
 
-- **create:** formulario de creación del registro.
-- **edit:** formulario de edición del registro, permite eliminar si no está la llave foránea en uso.
-- **index:** muestra los registros en lista, filtrado según ingreso de texto que coincide con el nombre.
+Redirige conceptualmente al listado general de usuarios, pero agrega:
 
-## Informacion
+- Filtro por `estado_id`.
+- Botón para crear usuario.
+- Acceso a edición desde la ficha detallada.
 
-- **auditorias:** lista de búsqueda de las acciónes administrativas, con filtros: usuario, rango de fechas, tipo de acción. Se cargan bajo demanda.
-- **index:** son las estadísticas generales del sistema, incluyen: eventos totales, eventos activos actuales, usuaros totales, usuarios administradores activos, usuarios no administradores activos (cuántos son mujeres, hombres, otros), usuarios activos durante la última semana, usuariosa activos durante el último mes, usuarios activos durante el último día, libros activos totales, vistas totales de libros, descargas totales de libros, asistencias confirmadas a eventos en total, asistencias confirmadas a eventos actualmente activos, total de comentarios a eventos, total de comentarios a libros, total de solicitudes, solicitudes actualmente vijentes. Luego hay selectores para obtener información más precisa: según etiqueta elegida cuántos libros activos hay en ella, igualmente para el idioma, país, autor.
+Los administradores pueden ver usuarios bloqueados, eliminados y con `is_visible=false`.
 
-## Libros
+La información visible incluye teléfono e información privada necesaria para administración.
 
-- **create:** formulario de creación de libros, en este formulario tiene una sub búsqueda de autor, idioma, país, para seleccionar rápidamente de varias opciónes, y que además tiene la opción de crear autor, país, idioma en caso de ser requerido desde ahí mismo. También tiene algo similar para etiquetas, agregando que las etiquetas son varias por libro.
-- **edit:** formulario de edición de libros, con características iguales a la vista de "create", se pued eeditar el is_activo para hacer eliminación del libro.
-- **index:** redirige a `front_general/libros/index`, pero se recalca que un administrador tiene otros filtros disponibles: is_activo, además tiene el botón de "crear nuevo libro". Y en la ficha ver, puede editar el libro.
+### create.php
 
-## Paises
+Campos requeridos:
 
-- **create:** formulario de creación del registro.
-- **edit:** formulario de edición del registro, permite eliminar si no está la llave foránea en uso.
-- **index:** muestra los registros en lista, filtrado según ingreso de texto que coincide con el nombre.
+- Nombre.
+- Fecha de nacimiento.
+- Género.
+- País.
+- Zodiaco.
+- Email.
+- Visibilidad, con `is_visible=true` por defecto.
+- Estado, con Miembro por defecto.
 
-## Solicitudes
+El país se selecciona mediante búsqueda rápida. Si no existe, permite crear el país desde el mismo formulario.
 
-- **index:** ver la lista de todas las solicitudes no resueltas (atendedor_id nulo), cargada bajo demanda, filtrar por: con o sin filename. Ordenadas por fecha de registro. Cuando se pulsa en una, aparece la ventana emergente que pregunta si cerrarla, o en caso de tener filename si quiere convertir ese libro en un libro oficial, en caso afirmativo lo hace y va a edición del libro recién creado. Esta ventana también tiene una funcionalidad de búsqueda de libros por nombre, para verificar manualmente si ya existe el libro en la biblioteca.
+Al crear el usuario debe iniciarse su sesión asociada y gestionarse la contraseña mediante el flujo autorizado de recuperación o clave.
 
-## Usuarios
+### edit.php
 
-- **create:** formulario de creación de usuarios: nombre, nacimiento, genero, país, zodiaco, is_visible por defecto true, estado_id por defecto Miembro, email. Permite la búsqueda del país a elegir, o si no está, crearlo ahí mismo.
-- **edit:** formulario de edición de usuarios, características similares a "create" pero permite cambiar el estado_id, solo el admin Master puede agregar o quitar roles administrativos.
-- **index:** redirige a `front_general/usuarios/index`, pero se recalca que un administrador tiene otros filtros disponibles: estado_id, además tiene el botón de "crear nuevo usuario". Y en la ficha ver, puede editar el usuario. para un administrador todos los usuarios se ven con su teléfono e información como si fueran is_visible true.
+Permite cambiar los campos de creación y además `estado_id`.
+
+Solo Master puede dar o quitar roles Administrador o Master.
+
+El formulario debe impedir cambiar el estado administrativo si el usuario actual no es Master.
+
+## 3. Solicitudes
+
+Ruta base: `front_admin/solicitudes/`.
+
+### index.php
+
+Muestra solicitudes vigentes con:
+
+- Carga bajo demanda.
+- Filtro con PDF.
+- Filtro sin PDF.
+- Orden descendente por fecha de registro.
+
+Al seleccionar una solicitud se abre una ventana o panel con opciones:
+
+- Cerrar solicitud si no tiene PDF.
+- Rechazar solicitud con PDF y eliminar su archivo.
+- Convertir solicitud con PDF en libro oficial.
+- Buscar manualmente libros por nombre antes de convertir, para evitar duplicados.
+
+Al convertir:
+
+1. Se mueve el PDF a `data/libros/`.
+2. Se crea el registro de libro.
+3. Se marca la solicitud como atendida.
+4. Se abre `front_admin/libros/edit.php` para el nuevo libro.
+
+## 4. Libros
+
+Ruta base: `front_admin/libros/`.
+
+### index.php
+
+Redirige conceptualmente al listado general de libros y agrega:
+
+- Filtro por `is_activo`, incluyendo eliminados.
+- Botón para crear nuevo libro.
+- Acceso directo a edición desde el detalle.
+
+Conserva filtros y carga bajo demanda como en el módulo general.
+
+### create.php
+
+Permite subir el PDF y completar:
+
+- Nombre.
+- Autor.
+- Idioma.
+- País.
+- Fecha de publicación.
+- Descripción.
+- Etiquetas múltiples.
+
+Incluye búsquedas rápidas para autor, idioma, país y etiquetas.
+
+Permite crear desde el mismo formulario un autor, país, idioma o etiqueta que todavía no exista.
+
+La imagen o el PDF no deben enviarse con rutas locales como nombres de destino.
+
+`is_activo=true` por defecto.
+
+### edit.php
+
+Permite modificar los campos de creación.
+
+Permite cambiar `is_activo`.
+
+Cambiar a falso representa eliminación simbólica y no elimina el PDF.
+
+Al eliminar el campo de archivo o reemplazarlo, la interfaz debe confirmar la acción y el backend debe eliminar el archivo anterior después de guardar correctamente.
+
+## 5. Eventos
+
+Ruta base: `front_admin/eventos/`.
+
+### index.php
+
+Redirige conceptualmente al listado general de eventos y agrega:
+
+- Filtro por `is_activo`.
+- Filtro para eventos pasados.
+- Filtro para eventos presentes o futuros.
+- Botón para crear evento.
+- Acceso directo a edición desde la ficha.
+
+### create.php
+
+Permite crear un evento con:
+
+- Nombre.
+- Descripción.
+- Fecha y hora.
+- Lugar.
+- Usuario responsable.
+- Etiqueta.
+- Libro relacionado.
+- Link.
+- Costo.
+- Imagen promocional opcional.
+- `is_solofile`.
+- Aforo.
+
+`is_activo=true` por defecto.
+
+La imagen se procesa con `scripts/procesa_panfletos.js` antes del envío.
+
+### edit.php
+
+Permite modificar los campos de creación.
+
+Permite cambiar `is_activo`.
+
+Desactivar un evento lo elimina simbólicamente sin eliminar su imagen ni el historial de asistencia.
+
+## 6. Autores
+
+Ruta base: `front_admin/autores/`.
+
+### index.php
+
+- Lista autores con carga bajo demanda.
+- Filtra por texto parcial que coincide con el nombre.
+
+### create.php
+
+Formulario con nombre, fecha de nacimiento y género.
+
+### edit.php
+
+Permite editar los campos.
+
+Permite eliminar definitivamente el autor solo si ningún libro lo utiliza.
+
+## 7. Etiquetas
+
+Ruta base: `front_admin/etiquetas/`.
+
+### index.php
+
+Muestra la lista completa sin filtros ni carga bajo demanda.
+
+### create.php
+
+Permite crear nombre, alias y descripción.
+
+### edit.php
+
+Permite editar nombre, alias y descripción.
+
+Permite eliminar definitivamente la etiqueta solo si ningún libro la utiliza.
+
+## 8. Países
+
+Ruta base: `front_admin/paises/`.
+
+### index.php
+
+Muestra la lista completa sin filtros ni carga bajo demanda.
+
+### create.php
+
+Permite crear nombre y alias.
+
+### edit.php
+
+Permite editar nombre y alias.
+
+Permite eliminar definitivamente el país solo si ningún usuario ni libro lo utiliza.
+
+## 9. Idiomas
+
+Ruta base: `front_admin/idiomas/`.
+
+### index.php
+
+Muestra la lista completa sin filtros ni carga bajo demanda.
+
+### create.php
+
+Permite crear nombre y alias.
+
+### edit.php
+
+Permite editar nombre y alias.
+
+Permite eliminar definitivamente el idioma solo si ningún libro lo utiliza.
+
+## 10. Información
+
+Ruta base: `front_admin/informacion/`.
+
+### index.php - Estadísticas
+
+Muestra:
+
+- Eventos totales.
+- Eventos activos actuales.
+- Usuarios totales.
+- Usuarios administradores activos.
+- Usuarios no administradores activos.
+- Distribución por género de usuarios no administradores activos.
+- Usuarios activos durante el último día.
+- Usuarios activos durante la última semana.
+- Usuarios activos durante el último mes.
+- Libros activos totales.
+- Vistas totales de libros.
+- Descargas totales de libros.
+- Asistencias confirmadas totales.
+- Asistencias confirmadas a eventos activos.
+- Comentarios totales en eventos.
+- Comentarios totales en libros.
+- Solicitudes totales.
+- Solicitudes vigentes.
+
+Incluye selectores para consultar cuántos libros activos están asociados a una:
+
+- Etiqueta.
+- Idioma.
+- País.
+- Autor.
+
+### auditorias.php
+
+Muestra auditorías con carga bajo demanda y filtros por:
+
+- Usuario administrador.
+- Rango de fechas.
+- Tipo de acción.
+
+Solo registra modificaciones administrativas. No genera registros por búsquedas o visualizaciones.
