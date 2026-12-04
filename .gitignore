@@ -1,0 +1,17 @@
+data/eventos/**
+!data/eventos/.gitkeep
+
+data/fotos/**
+!data/fotos/.gitkeep
+
+data/libros/**
+!data/libros/.gitkeep
+
+data/solicitudes/**
+!data/solicitudes/.gitkeep
+
+IA_md/**
+!IA_md/.gitkeep
+
+testing/**
+!testing/.gitkeep
