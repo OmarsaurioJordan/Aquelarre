@@ -25,11 +25,15 @@ La aplicación está diseñada principalmente para su uso en móvil, pero tiene 
 
 ## Requerimientos Funcionales Generales
 
+Perfil
+
 1. Los usuarios pueden editar su propio perfil en cualquier momento, incluyendo los campos: alias, pais_id, filename (subir foto de avatar), descripcion, link, telefono, is_visible.
 2. los usuarios pueden hacer login, siempre y cuando tengan un estado que permita el acceso.
 3. Los usuarios logeados pueden hacer logout.
 4. Los usuarios logeados pueden hacer cambio de contraseña, escriben la contraseña o clave actual y dos veces la contraseña nueva, esto además elimina la clave.
 5. Los usuarios no logeados, pueden solicitar recuperación de contraseña, lo que envía a sus correos una clave aleatoria que sirve para acceder igual que si fuera una contraseña.
+
+Libros
 
 6. Los usuarios deben poder buscar libros, utilizando filtros y ordenamiento, la lista de resultados se carga bajo demanda.
 7. Los usuarios deben poder ver toda la información de un libro seleccionado, pudiendo ver además los comentarios y calificaciónes dados por otros.
@@ -38,59 +42,87 @@ La aplicación está diseñada principalmente para su uso en móvil, pero tiene 
 10. Los usuarios podrán calificar un libro y editar su calificación, colocando 1 a 5 estrellas o anulando la calificación con valor 0.
 11. Los usuarios podrán comentar algo sobre un libro y editar ese único comentario, o eliminándolo colocando su contenido como vacío.
 
-12. Los usuarios pueden buscar usuarios, utilizando los filtros y ordenamiento, la lista de resultados se carga bajo demanda, y solo los usuarios que permitan ser is_visible y estén activos en el sistema, serán hallados.
+Usuarios
+
+12. Los usuarios pueden buscar usuarios, utilizando los filtros y ordenamiento, la lista de resultados se carga bajo demanda, y solo los usuarios activos en el sistema serán hallados, los que tengan is_visible false tendrán información limitada.
 13. Los usuarios podrán ver la información de un usuario hallado y seleccionado, recordar que siempre se muestra el alias y nunca el nombre en las búsquedas, si tiene link a sitio web, este debe permitor acceso.
+
+Eventos
 
 14. Los usuarios pueden buscar eventos, utilizando filtros y ordenamiento, la lista de resultados se carga bajodemanda, y solo pueden ver eventos que sean del mismo día hacia el futuro.
 15. Los usuarios pueden ver los detalles de un evento hallado y seleccionado, viendo además la lista de comentarios y estadísticas de asistencia de otros usuarios.
 16. Los usuarios podrán comentar el evento y editar su comentario o eliminarlo si lo escriben vacío, solo puede haber un comentarios por usuario.
 17. Los usuarios podrán seleccionar su asistencia al evento y cambiarla en cualquier momento, lo que modifica las estadísticas del evento para todos.
 
+Solicitudes
+
 18. Los usuarios pueden ver sus solicitudes vigentes a los administradores.
 19. Los usuarios pueden hacer una solicitud, opcionalmente subiendo un libro PDF o solo comentando algo en la misma, esta no se puede editar.
 
 ## Requerimientos Funcionales Administrativos
 
-1. Los administradores al buscar usuarios y ver sus detalles, si podrán ver a los usuarios con is_visible false, o a los que no están activos en el sistema.
+Usuarios
+
+1. Los administradores al buscar usuarios y ver sus detalles, si podrán ver toda la información de los usuarios con is_visible false, o a los que no están activos en el sistema.
 2. Los administradores pueden crear un nuevo usuario especificando los campos: nombre, nacimiento, genero_id, pais_id, zodiaco, email (el estado_id se inicia por defecto).
 3. Los administradores pueden editar usuarios, cambiando los mismos campos de la creación, más el estado_id, con esto último se dan permisos o se elimina al usuario. Solo el administrador Master puede dar o quitar permisos administrativos.
+
+Solicitudes
 
 4. Los administradores pueden buscar las solicitudes hechas a ellos, filtrándolas y cargándolas bajo demanda, solo verán las solicitudes vigentes.
 5. Los administradores podrán convertir una solicitud con libro PDF cargado en un registro de libro nuevo, se moverá el PDF a su lugar correspondiente, se creará el registro del libro, se irá al modo edición de dicho libro y se cerrará la solicitud.
 6. Los administradores podrán rechazar una solicitud con libro PDF, lo que cierra la solicitud y elimina el archivo PDF del servidor.
 7. Los administradores pueden dar por cerrada una solicitud sin libro PDF.
 
+Libros
+
 8. Los administradores pueden al buscar libros, ver los que han sido eliminados mediante is_activo, esto con un filtro para ello.
 9. Los administradores pueden crear un libro nuevo, subiendo el PDF y llenando los campos necesarios (is_activo por defecto true).
 10. Los administradores pueden editar un libro existente, incluyendo el cambio de is_activo que elimina sibólicamente al libro sin riesgos de perder el PDF.
+
+Etiquetas
 
 11. Los administradores pueden ver la lista comleta de etiquetas, con carga no bajo demanda ni filtros.
 12. Los administradores pueden crear una nueva etiqueta.
 13. Los administradores pueden editar una etiqueta existente.
 14. Los administradores pueden eliminar definitivamente una etiqueta solo si ningún libro la usa.
 
+Autores
+
 15. Los administradores pueden buscar a los autores, listándolos con filtrado de búsqueda y carga bajo demanda.
 16. Los administradores pueden crear un nuevo autor.
 17. Los administradores pueden editar un autor existente.
 18. Los administradores pueden eliminar definitivamente un autor solo si ningún libro lo usa.
+
+Países
 
 19. Los administradores pueden ver la lista comleta de países, con carga no bajo demanda ni filtros.
 20. Los administradores pueden crear un nuevo país.
 21. Los administradores pueden editar un país existente.
 22. Los administradores pueden eliminar definitivamente un país solo si ningún libro o usuario lo usa.
 
+Idiomas
+
 23. Los administradores pueden ver la lista comleta de idiomas, con carga no bajo demanda ni filtros.
 24. Los administradores pueden crear un nuevo idioma.
 25. Los administradores pueden editar un idioma existente.
 26. Los administradores pueden eliminar definitivamente un idioma solo si ningún libro lo usa.
 
+Eventos
+
 27. Los administradores al buscar eventos, tendrán además un filtro que permite ver eventos pasados u otro para eliminados.
 28. Los administradores podrán crear eventos llenando los datos necesarios, subiendo la imágen opcional (is_activo por defecto true, is_solofile si se elige).
 29. Los administradores pueden editar eventos existentes, incluido cambiar su is_activo para eliminarlos.
 
+Auditorías
+
 30. Los administradores pueden ver la lista de auditorías cargada bajo demanda, y hacer búsqueda filtrada, esta lista se llena automáticamente solo con las acciónes de los administradores dentro de los requerimientos funcionales administrativos (no incluye busquedas ni visualización, solo modificación de datos).
 
+Estadísticas
+
 31. Los administradores podrán ver estadísticas de uso del sistema, por ejemplo, número de libros, de usuarios activos, etc.
+
+Exportación
 
 32. Los administradores podrán descargar un backup de todos los libros PDF en un ZIP (no incluye los solicitados).
 33. Los administradores podrán descargar 3 estructuras de datos: libros, usuarios y eventos, como tablas CSV en un ZIP, para tener la información del sitio a salvo ante posibles cierres.
@@ -105,6 +137,8 @@ La aplicación está diseñada principalmente para su uso en móvil, pero tiene 
 6. Los filtros y ordenamientos elegidos en la interfaz, deben mantenerse entre cambio de páginas, quizá guardando la configuración como cookies.
 7. Cuando se crea un libro, usuario o evento, en caso de requerirse un idioma, país, autor o etiqueta que no existe aún, el sistema debe permitir su creación in situ, para evitar tener que navegar a otras páginas, simplemente a la par que se crea por ejemplo el libro, se crea la nueva etiqueta.
 8. Cuando se crea un libro, usuario o evento, debe haber facilidad para buscar un idioma, país, autor o etiqueta, más que con un selector de cientos de ítems, debe poder quizá escribirse por ejemplo el nombre del autor y que lo vaya buscando para su elección.
+9. cuando al editar una tabla que tiene filename, se elimina el archio actual (queda filename vacío o null), o cambiarse el archivo por uno nuevo subido, siempre eliminar el anterior, para evitar tener archivos no referenciados en tabla en el servidor.
+10. para los archivos de `data/eventos/*` y `data/fotos/*`, al subirlos siempre se renombrarán con hash aleatorio, dado que al ser nombres únicos no queremos colisiónes por nombres comunes.
 
 ## Despliegue
 

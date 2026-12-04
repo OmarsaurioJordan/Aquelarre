@@ -129,7 +129,6 @@
 - nombre (varchar): único, el nombre completo del autor
 - nacimiento (timestamp): la fecha sin hora, de nacimiento del autor
 - genero_id (int): cuál es el género del autor
-- pais_id (int): cuál es el país de origen o residencia del autor
 
 ## Usuarios
 - id (int): llave primaria
@@ -145,6 +144,7 @@
 - telefono (varchar): opcional, es privado ya que es para acceso administrativo
 - is_visible (bool): si false, no podrá ser visto, se verá como anónimo sin información
 - estado_id (int): esto define los permisos de acceso y funcionalidades
+- actividad (timestamp): la última vez que usó la aplicación, cada que hace búsquedas y consultas actualiza
 - actualiza (timestamp): cuándo fué la última vez que editó su información
 - registro (timestamp): cuándo fué la primera vez que se creó el registro
 
@@ -164,6 +164,7 @@
 - nombre (varchar): único, el nombre para mostrar del libro
 - autor_id (int): opcional, quién es el autor del libro
 - idioma_id (int): opcional, idioma en que está escrito
+- pais_id (int): opcional, país en que fué publicado
 - publicado (timestamp): opcional, la fecha sin hora, en que fué publicado
 - description (varchar): opcional, una breve descripción o sinópsis
 - is_activo (bool): si es false el libro fué eliminado, evita pérdida del PDF
@@ -180,6 +181,7 @@
 - cuando (timestamp): fecha y hora del evento a futuro
 - donde (varchar): opcional, (si vacio, virtual) descripción textual del lugar en que se hará
 - usuario_id (int): identifica al administrador que creó el evento
+- etiqueta_id (int): opcional, la etiqueta que más describe al evento.
 - responsable_id (int): es un usuario_id, asociado al usuario que responde por el evento
 - libro_id (int): opcional, por si es un evento en torno a un libro
 - link (varchar): opcional, url web donde puede haber más información del evento
