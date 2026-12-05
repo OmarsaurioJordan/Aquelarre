@@ -325,7 +325,7 @@ Guarda la interacción única de cada usuario con un evento.
 | `id` | int | Llave primaria |
 | `evento_id` | int | Llave hacia `aqlr_eventos.id` |
 | `usuario_id` | int | Llave hacia `aqlr_usuarios.id` |
-| `asistencia_id` | int | Llave hacia `aqlr_asistencias.id`; cero significa sin respuesta |
+| `asistencia_id` | int | Llave hacia `aqlr_asistencias.id` 6 significa sin respuesta, por defecto |
 | `comentario` | varchar | Opinión breve |
 | `actualiza` | timestamp | Última creación o edición |
 
