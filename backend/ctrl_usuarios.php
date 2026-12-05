@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=UTF-8');
 
 function usuarioRespuesta($success, $tipo, $data, $error = '')
 {
+    header('Cache-Control: no-store, private');
     echo json_encode([
         'success' => $success,
         'tipo' => $tipo,
@@ -165,21 +166,36 @@ switch ($accion) {
             usuarioRespuesta(false, 'metodo', null, 'Método no permitido.');
         }
         validarCsrf();
+        require_once __DIR__ . '/email.php';
         $email = trim((string) ($_POST['email'] ?? ''));
+        $datosRecuperacion = null;
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $consulta = doQuery(
                 'SELECT usuario_id FROM aqlr_sesions WHERE email = ?',
                 [$email]
             );
-            if ($consulta[0] && isset($consulta[1][0])) {
+            if (!$consulta[0]) {
+                error_log('Password recovery account lookup failed.');
+            } elseif (isset($consulta[1][0])) {
                 $clave = new_clave();
-                doQuery(
+                $usuarioId = (int) $consulta[1][0]['usuario_id'];
+                $actualizacion = doQuery(
                     'UPDATE aqlr_sesions SET pass_recupera = ? WHERE usuario_id = ?',
-                    [password_hash($clave, PASSWORD_DEFAULT), (int) $consulta[1][0]['usuario_id']]
+                    [password_hash($clave, PASSWORD_DEFAULT), $usuarioId]
                 );
+                if (!$actualizacion[0]) {
+                    error_log('Password recovery key could not be stored.');
+                } else {
+                    $envio = sendClave($email, $clave);
+                    if (!$envio[0]) {
+                        error_log('Password recovery key delivery failed.');
+                    } elseif (emailDebugLocalActivo()) {
+                        $datosRecuperacion = ['clave_temporal' => $envio[1]];
+                    }
+                }
             }
         }
-        usuarioRespuesta(true, 'recuperacion_solicitada', null, '');
+        usuarioRespuesta(true, 'recuperacion_solicitada', $datosRecuperacion, '');
 
     case 'cambiar_clave':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -190,19 +206,34 @@ switch ($accion) {
         $nueva = (string) ($_POST['clave_nueva'] ?? '');
         $confirmacion = (string) ($_POST['clave_confirmacion'] ?? '');
 
-        if (strlen($nueva) < 8 || $nueva !== $confirmacion) {
+        if (!mb_check_encoding($nueva, 'UTF-8') || mb_strlen($nueva, 'UTF-8') < 6 || $nueva !== $confirmacion) {
             usuarioRespuesta(false, 'clave', null, 'La contraseña nueva no cumple las reglas.');
         }
 
-        $consulta = doQuery('SELECT password FROM aqlr_sesions WHERE usuario_id = ?', [(int) $_SESSION['usuario_id']]);
-        if (!$consulta[0] || !isset($consulta[1][0]) || !password_verify($actual, $consulta[1][0]['password'])) {
+        $consulta = doQuery(
+            'SELECT password, pass_recupera
+             FROM aqlr_sesions
+             WHERE usuario_id = ?',
+            [(int) $_SESSION['usuario_id']]
+        );
+        if (!$consulta[0] || !isset($consulta[1][0])) {
             usuarioRespuesta(false, 'clave', null, 'La contraseña actual no es correcta.');
         }
 
-        doQuery(
+        $sesion = $consulta[1][0];
+        $claveActualValida = password_verify($actual, $sesion['password'])
+            || (!empty($sesion['pass_recupera']) && password_verify($actual, $sesion['pass_recupera']));
+        if (!$claveActualValida) {
+            usuarioRespuesta(false, 'clave', null, 'La contraseña actual no es correcta.');
+        }
+
+        $actualizacion = doQuery(
             'UPDATE aqlr_sesions SET password = ?, pass_recupera = NULL WHERE usuario_id = ?',
             [password_hash($nueva, PASSWORD_DEFAULT), (int) $_SESSION['usuario_id']]
         );
+        if (!$actualizacion[0]) {
+            usuarioRespuesta(false, 'clave', null, 'No fue posible actualizar la contraseña.');
+        }
         usuarioRespuesta(true, 'clave_actualizada', null, '');
 
     case 'activar_visibilidad':
@@ -364,11 +395,22 @@ switch ($accion) {
         }
 
         registrarAuditoriaUsuario('Creó el usuario ' . $alias . ' (ID ' . $usuarioId . ').');
-        if (is_file(__DIR__ . '/vendor/autoload.php')) {
-            require_once __DIR__ . '/email.php';
-            sendClave($email, $claveTemporal);
+        require_once __DIR__ . '/email.php';
+        $envio = sendClave($email, $claveTemporal);
+        if (!$envio[0]) {
+            error_log('Initial user access key delivery failed.');
+            usuarioRespuesta(
+                false,
+                'usuario_email',
+                ['id' => $usuarioId],
+                'El usuario se creó, pero no se pudo entregar la clave. No intentes crearlo de nuevo; revisa el correo o solicita recuperación.'
+            );
         }
-        usuarioRespuesta(true, 'usuario_creado', ['id' => $usuarioId], '');
+        $datosUsuario = ['id' => $usuarioId];
+        if (emailDebugLocalActivo()) {
+            $datosUsuario['clave_temporal'] = $envio[1];
+        }
+        usuarioRespuesta(true, 'usuario_creado', $datosUsuario, '');
 
     case 'editar':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

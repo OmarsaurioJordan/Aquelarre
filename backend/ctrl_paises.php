@@ -20,6 +20,17 @@ function paisEsAdmin()
         && in_array($consulta[1][0]['nombre'], ['Administrador', 'Master'], true);
 }
 
+function paisUsuarioActivo()
+{
+    if (!isset($_SESSION['usuario_id'])) return false;
+    $consulta = doQuery(
+        'SELECT e.nombre FROM aqlr_usuarios u JOIN aqlr_estados e ON e.id = u.estado_id WHERE u.id = ?',
+        [(int) $_SESSION['usuario_id']]
+    );
+    return $consulta[0] && isset($consulta[1][0])
+        && in_array($consulta[1][0]['nombre'], ['Miembro', 'Restringido', 'Administrador', 'Master'], true);
+}
+
 function validarCsrfPais()
 {
     $enviado = $_POST['csrf_token'] ?? '';
@@ -28,14 +39,21 @@ function validarCsrfPais()
     }
 }
 
+$accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
+if ($accion === 'listar') {
+    if (!paisUsuarioActivo()) paisRespuesta(false, 'permiso', null, 'Se requiere una cuenta activa.');
+    $consulta = doQuery('SELECT id, nombre, alias FROM aqlr_paises ORDER BY nombre ASC');
+    paisRespuesta(
+        $consulta[0],
+        'paises',
+        $consulta[0] ? ['items' => $consulta[1]] : null,
+        $consulta[0] ? '' : 'No fue posible cargar los países.'
+    );
+}
+
 if (!paisEsAdmin()) paisRespuesta(false, 'permiso', null, 'Se requieren permisos administrativos.');
 
-$accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
-
 switch ($accion) {
-    case 'listar':
-        $consulta = doQuery('SELECT id, nombre, alias FROM aqlr_paises ORDER BY nombre ASC');
-        paisRespuesta(true, 'paises', ['items' => $consulta[0] ? $consulta[1] : []], '');
     case 'crear':
     case 'editar':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') paisRespuesta(false, 'metodo', null, 'Método no permitido.');

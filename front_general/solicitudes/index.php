@@ -28,6 +28,9 @@ $avatar = $_SESSION['usuario_avatar'] ?? '../../front_data/isotipo.png';
     <nav class="navegacion" aria-label="Navegación principal">
         <a href="../libros/index.php">Libros</a><a href="../eventos/index.php">Eventos</a>
         <a href="../usuarios/index.php">Usuarios</a><a href="index.php" aria-current="page">Mis solicitudes</a>
+        <?php if (in_array($_SESSION['usuario_estado'] ?? '', ['Administrador', 'Master'], true)): ?>
+            <a href="../../front_admin/usuarios/index.php">Administración</a>
+        <?php endif; ?>
     </nav>
     <section class="contenido">
         <div class="barra-listado"><h1 class="titulo-vista">Mis solicitudes</h1><a class="boton" href="create.php">Nueva solicitud</a></div>

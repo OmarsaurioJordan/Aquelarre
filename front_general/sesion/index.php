@@ -40,7 +40,7 @@ $csrf = $_SESSION['csrf_token'];
 
         <div class="campo">
             <label for="password">Contraseña</label>
-            <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" required>
+            <input id="password" name="password" type="password" minlength="6" autocomplete="current-password" required>
         </div>
 
         <div class="acciones">

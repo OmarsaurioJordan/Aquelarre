@@ -57,9 +57,16 @@ formulario.addEventListener('submit', async (evento) => {
             body: new FormData(formulario),
             headers: { 'Accept': 'application/json' }
         });
-        await respuesta.json();
+        const resultado = await respuesta.json();
+        if (!resultado.success) {
+            throw new Error(resultado.error || 'No fue posible solicitar la recuperación.');
+        }
+
         mensaje.className = 'mensaje mensaje-exito';
-        mensaje.textContent = 'Si el correo existe, recibirás instrucciones para recuperar el acceso.';
+        const claveTemporal = resultado.data?.clave_temporal;
+        mensaje.textContent = claveTemporal
+            ? 'Modo de pruebas: tu clave temporal es ' + claveTemporal + '. Úsala para iniciar sesión.'
+            : 'Si el correo existe, recibirás instrucciones para recuperar el acceso.';
         mensaje.hidden = false;
         formulario.reset();
     } catch (error) {

@@ -42,5 +42,36 @@ $avatar = $_SESSION['usuario_avatar'] ?? '../../front_data/isotipo.png';
         </div>
     </form>
 </main>
+<script>
+const formularioSolicitud = document.querySelector('.formulario');
+const mensajeSolicitud = document.createElement('div');
+mensajeSolicitud.className = 'mensaje';
+mensajeSolicitud.setAttribute('role', 'status');
+mensajeSolicitud.hidden = true;
+formularioSolicitud.prepend(mensajeSolicitud);
+
+formularioSolicitud.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    mensajeSolicitud.hidden = true;
+
+    try {
+        const respuesta = await fetch(formularioSolicitud.action, {
+            method: 'POST',
+            body: new FormData(formularioSolicitud),
+            headers: { 'Accept': 'application/json' }
+        });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(resultado.error || 'No fue posible enviar la solicitud.');
+        }
+
+        window.location.href = 'index.php';
+    } catch (error) {
+        mensajeSolicitud.className = 'mensaje mensaje-error';
+        mensajeSolicitud.textContent = error.message || 'No fue posible conectar con el servidor.';
+        mensajeSolicitud.hidden = false;
+    }
+});
+</script>
 </body>
 </html>

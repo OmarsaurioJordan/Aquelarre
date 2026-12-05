@@ -1,7 +1,6 @@
 <?php
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-require __DIR__ . '/vendor/autoload.php';
 
 // constantes de mensajeria SMTP
 $usuarioMail = "ojorcio@omwekiatl.xyz";
@@ -37,13 +36,25 @@ function dominioValido($miMail="") {
     return in_array($partes[1], $dominios);
 }
 
+function emailDebugLocalActivo() {
+    global $isDebug;
+    return $isDebug && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+}
+
 // sistema sencillo de envio de mail, depende del hosting
 function sendClave($mail_to="", $clave="") {
     global $usuarioMail, $mensaje, $isDebug, $usuarioMailPassword, $usuarioMailHost, $usuarioMailPort;
 
     if ($isDebug) {
-        return [true, $clave];
+        return emailDebugLocalActivo() ? [true, $clave] : [false, 'debug_local_only'];
     }
+
+    $autoload = __DIR__ . '/vendor/autoload.php';
+    if (!is_file($autoload)) {
+        return [false, 'mailer_unavailable'];
+    }
+    require_once $autoload;
+    if (!class_exists(PHPMailer::class)) return [false, 'mailer_unavailable'];
 
     $msj = str_replace("$", $clave, $mensaje);
 
